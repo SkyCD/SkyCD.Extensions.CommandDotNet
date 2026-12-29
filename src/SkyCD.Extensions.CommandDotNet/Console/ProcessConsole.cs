@@ -4,23 +4,46 @@ using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
+using CommandDotNet.Rendering;
 using Microsoft.Win32.SafeHandles;
 
 namespace SkyCD.Extensions.CommandDotNet.Console;
 
 /// <summary>Provides writers for the current process console and redirected output streams.</summary>
-public static class ProcessConsole
+internal sealed class ProcessConsole : SystemConsole, IStandardOut, IStandardError, IDisposable
 {
     private const uint AttachParentProcess = 0xFFFFFFFF;
 
-    /// <summary>Uses the existing Windows console or redirected handles, or attempts to attach to a parent console.</summary>
-    public static bool TryAttachWindowsConsole()
+    private readonly Lazy<TextWriter> output = new(() => CreateWriter(StandardHandle.Output, System.Console.OpenStandardOutput));
+    private readonly Lazy<TextWriter> error = new(() => CreateWriter(StandardHandle.Error, System.Console.OpenStandardError));
+    private TextWriter? outputOverride;
+    private TextWriter? errorOverride;
+
+    internal ProcessConsole() => TryAttachWindowsConsole();
+
+    public override TextWriter Out => outputOverride ?? output.Value;
+
+    public override TextWriter Error => errorOverride ?? error.Value;
+
+    void IStandardOut.SetOut(TextWriter newOut) => outputOverride = newOut;
+
+    void IStandardError.SetError(TextWriter newError) => errorOverride = newError;
+
+    public void Dispose()
     {
-        if (!OperatingSystem.IsWindows())
+        if (output.IsValueCreated)
         {
-            return false;
+            output.Value.Dispose();
         }
 
+        if (error.IsValueCreated)
+        {
+            error.Value.Dispose();
+        }
+    }
+
+    private static bool TryAttachWindowsConsole()
+    {
         return GetConsoleOutputCP() != 0
             || GetFileType(GetStdHandle((int)StandardHandle.Output)) != 0
             || GetFileType(GetStdHandle((int)StandardHandle.Error)) != 0
@@ -48,14 +71,6 @@ public static class ProcessConsole
             return false;
         }
     }
-
-    public static TextWriter CreateOutputWriter() => OperatingSystem.IsWindows()
-        ? CreateWriter(StandardHandle.Output, System.Console.OpenStandardOutput)
-        : System.Console.Out;
-
-    public static TextWriter CreateErrorWriter() => OperatingSystem.IsWindows()
-        ? CreateWriter(StandardHandle.Error, System.Console.OpenStandardError)
-        : System.Console.Error;
 
     private static TextWriter CreateWriter(StandardHandle handle, Func<Stream> openRedirectedStream)
     {

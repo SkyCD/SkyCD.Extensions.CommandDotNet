@@ -171,20 +171,19 @@ through CommandDotNet's `UseDependencyResolver` extension.
 ### Write CLI output from a desktop application
 
 ```csharp
+using CommandDotNet;
 using SkyCD.Extensions.CommandDotNet.Console;
 
-ProcessConsole.TryAttachWindowsConsole();
-var stdout = ProcessConsole.CreateOutputWriter();
-var stderr = ProcessConsole.CreateErrorWriter();
-
-stdout.WriteLine("Completed.");
-stderr.WriteLine("One item was skipped.");
+return new AppRunner<GreetCommand>()
+    .UseProcessConsole()
+    .Run(args);
 ```
 
-On Windows, the helper uses an existing console or redirected handles and
-can attach to the parent console, with a fallback for ConEmu. Console writes
-use Unicode and redirected streams use UTF-8. On other platforms, the
-writers are the current `Console.Out` and `Console.Error`.
+Write to CommandDotNet's injected `IConsole.Out` and `IConsole.Error` to use
+the runner's console. On Windows, the extension uses existing console or
+redirected handles and can attach to the parent console, with a fallback for
+ConEmu. Console writes use Unicode and redirected streams use UTF-8. On
+other platforms, the runner uses its normal console.
 
 ## Testing & Quality
 
