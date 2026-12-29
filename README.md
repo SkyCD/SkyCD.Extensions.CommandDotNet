@@ -87,8 +87,10 @@ public sealed class GreetCommand
 
 For `greet "Ada Lovelace"`, the registry consumes only `greet` and passes
 `Ada Lovelace` as one argument to CommandDotNet. Path lookup is
-case-insensitive and prefers the longest match. `GetCollisions` reports all
-duplicate registrations for the matched path.
+case-insensitive and prefers the longest match. The registry implements
+`IReadOnlyCollection<RegisteredCommand<TCommand>>`, so you can enumerate it
+directly or use `Count`. It keeps the first registration for each path.
+`GetCollisions` reports any later registrations for that path.
 
 ### Write CLI output from a desktop application
 

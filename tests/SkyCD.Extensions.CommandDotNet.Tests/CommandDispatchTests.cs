@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using global::CommandDotNet;
 using SkyCD.Extensions.CommandDotNet.Execution;
@@ -26,6 +27,20 @@ public sealed class CommandDispatchTests
 
         Assert.Equal(0, runner.Run(args.Skip(consumed).ToArray()));
         Assert.Equal("Ada Lovelace", root.Greet.Name);
+    }
+
+    [Fact]
+    public void RegistryCollection_EnumeratesOneRegistrationPerPath()
+    {
+        var root = new RootCommand();
+        var registry = new DynamicCommandRegistry<object>();
+        registry.Register([root, root.Greet, new RootCommand()], _ => "example");
+
+        IReadOnlyCollection<RegisteredCommand<object>> commands = registry;
+
+        Assert.Equal(2, commands.Count);
+        Assert.Equal(["tools", "tools greet"], commands.Select(command => command.CommandPath).OrderBy(path => path));
+        Assert.Single(registry.GetCollisions("tools"));
     }
 
     [Command("tools")]

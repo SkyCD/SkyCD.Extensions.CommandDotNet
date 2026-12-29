@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -7,16 +8,22 @@ using CommandDotNet;
 namespace SkyCD.Extensions.CommandDotNet.Registration;
 
 /// <summary>Indexes supplied CommandDotNet objects by their declared command and subcommand paths.</summary>
-public sealed class DynamicCommandRegistry<TCommand> where TCommand : class
+public sealed class DynamicCommandRegistry<TCommand> : IReadOnlyCollection<RegisteredCommand<TCommand>>
+    where TCommand : class
 {
     private readonly Dictionary<string, RegisteredCommand<TCommand>> commandHandlers = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, List<CommandCollision>> collisions = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<TCommand> invalidCommands = [];
 
+    public int Count => commandHandlers.Count;
     public IReadOnlyCollection<string> CommandPaths => commandHandlers.Keys;
     public IEnumerable<RegisteredCommand<TCommand>> Commands => commandHandlers.Values;
     public IEnumerable<CommandCollision> Collisions => collisions.Values.SelectMany(static entries => entries);
     public IReadOnlyList<TCommand> InvalidCommands => invalidCommands;
+
+    public IEnumerator<RegisteredCommand<TCommand>> GetEnumerator() => commandHandlers.Values.GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     /// <summary>Replaces all registrations. Include both parent and child instances to index nested paths.</summary>
     public void Register(IEnumerable<TCommand> commands, Func<TCommand, string> getOwnerId)
