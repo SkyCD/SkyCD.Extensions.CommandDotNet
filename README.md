@@ -48,8 +48,8 @@ Add the `artifacts` directory as a local NuGet source in the consuming project.
 ## Usage
 
 The public namespaces follow the source folders. Use `Registration` for
-command paths and collisions, `Execution` for instance resolution, and
-`Console` for process I/O. If upgrading from 0.1.0, update imports of the
+command paths and collisions, `DependencyInjection` for DryIoc integration,
+and `Console` for process I/O. If upgrading from 0.1.0, update imports of the
 root namespace to the corresponding namespaces shown below and replace
 `DynamicCommandRegistry<TCommand>` with `CommandCollection` and
 `RegisteredCommand.CommandInstance` with `RegisteredCommand.Command`.
@@ -115,7 +115,6 @@ are dispatched by CommandDotNet after the collection matches the class path.
 ```csharp
 using System.Linq;
 using CommandDotNet;
-using SkyCD.Extensions.CommandDotNet.Execution;
 using SkyCD.Extensions.CommandDotNet.Registration;
 
 var collection = new CommandCollection();
@@ -127,9 +126,8 @@ if (command is null || collection.GetCollisions(command.CommandPath).Count > 0)
     return 2;
 }
 
-return new AppRunner(command.CommandType)
-    .UseDependencyResolver(new CommandInstanceResolver(command.Command))
-    .Run(args.Skip(consumed).ToArray());
+// Supply command.Command through the host's dependency resolver.
+var remainingArgs = args.Skip(consumed).ToArray();
 
 [Command("greet")]
 public sealed class GreetCommand
@@ -146,8 +144,8 @@ case-insensitive and prefers the longest match. The collection implements
 directly or use `Count`. It keeps the first registration for each path.
 `GetCollisions` reports any later registrations for that path.
 
-`CommandInstanceResolver` supplies the registered object and its subcommands
-through CommandDotNet's `UseDependencyResolver` extension.
+The host owns the lifetime and resolution of registered objects. Supply them
+through CommandDotNet's `UseDependencyResolver` extension or a DI container.
 
 ### Write CLI output from a desktop application
 

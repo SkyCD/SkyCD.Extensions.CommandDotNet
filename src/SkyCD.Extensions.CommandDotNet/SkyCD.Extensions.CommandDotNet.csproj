@@ -4,7 +4,7 @@
         <Nullable>enable</Nullable>
         <Version>0.2.0</Version>
         <Authors>SkyCD</Authors>
-        <Description>Dynamic command registration, instance resolution, and current-process console integration for CommandDotNet.</Description>
+        <Description>Dynamic command registration, DryIoc integration, and current-process console I/O for CommandDotNet.</Description>
         <RepositoryUrl>https://github.com/SkyCD/SkyCD.Extensions.CommandDotNet</RepositoryUrl>
         <PackageLicenseFile>LICENSE</PackageLicenseFile>
         <PackageReadmeFile>README.md</PackageReadmeFile>

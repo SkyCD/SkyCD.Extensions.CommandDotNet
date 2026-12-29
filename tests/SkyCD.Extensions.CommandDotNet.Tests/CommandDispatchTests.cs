@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using global::CommandDotNet;
-using SkyCD.Extensions.CommandDotNet.Execution;
 using SkyCD.Extensions.CommandDotNet.Registration;
 using Xunit;
 
@@ -11,7 +10,7 @@ namespace SkyCD.Extensions.CommandDotNet.Tests;
 public sealed class CommandDispatchTests
 {
     [Fact]
-    public void Dispatch_ParsesRemainingArgumentsOnRegisteredInstance()
+    public void ResolveCommand_PreservesRegisteredInstance()
     {
         var root = new RootCommand();
         var collection = new CommandCollection();
@@ -23,10 +22,7 @@ public sealed class CommandDispatchTests
         Assert.Equal(2, consumed);
         Assert.Empty(collection.GetCollisions(command.CommandPath));
 
-        var runner = new AppRunner(command.CommandType).UseDependencyResolver(new CommandInstanceResolver(command.Command));
-
-        Assert.Equal(0, runner.Run(args.Skip(consumed).ToArray()));
-        Assert.Equal("Ada Lovelace", root.Greet.Name);
+        Assert.Same(root.Greet, command.Command);
     }
 
     [Fact]
@@ -58,10 +54,9 @@ public sealed class CommandDispatchTests
         Assert.NotNull(command);
         Assert.Equal(2, consumed);
 
-        var runner = new AppRunner(command.CommandType).UseDependencyResolver(new CommandInstanceResolver(command.Command));
+        var runner = new AppRunner(command.CommandType);
 
         Assert.Equal(0, runner.Run(args.Skip(consumed).ToArray()));
-        Assert.Equal("Ada Lovelace", Assert.IsType<DefaultNamedCommand>(command.Command).Name);
     }
 
     [Theory]
@@ -108,10 +103,8 @@ public sealed class CommandDispatchTests
     [Command]
     public sealed class DefaultNamedCommand
     {
-        public string? Name { get; private set; }
-
         [Command("say-hello")]
-        public void SayHello(string name) => Name = name;
+        public int SayHello(string name) => name == "Ada Lovelace" ? 0 : 1;
     }
 
     [Command("tools")]
@@ -124,9 +117,9 @@ public sealed class CommandDispatchTests
     [Command("greet")]
     public sealed class GreetCommand
     {
-        public string? Name { get; private set; }
-
         [DefaultCommand]
-        public void Run(string name) => Name = name;
+        public void Run()
+        {
+        }
     }
 }
