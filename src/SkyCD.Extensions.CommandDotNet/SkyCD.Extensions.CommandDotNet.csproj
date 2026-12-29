@@ -4,7 +4,7 @@
         <Nullable>enable</Nullable>
         <Version>0.2.0</Version>
         <Authors>SkyCD</Authors>
-        <Description>Dynamic command registration, DryIoc integration, and current-process console I/O for CommandDotNet.</Description>
+        <Description>Dynamic command registration and current-process console I/O for CommandDotNet.</Description>
         <RepositoryUrl>https://github.com/SkyCD/SkyCD.Extensions.CommandDotNet</RepositoryUrl>
         <PackageLicenseFile>LICENSE</PackageLicenseFile>
         <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -12,7 +12,6 @@
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="CommandDotNet" Version="8.1.1" />
-        <PackageReference Include="DryIoc.dll" Version="5.4.3" PrivateAssets="all" />
         <None Include="../../LICENSE" Pack="true" PackagePath="" />
         <None Include="../../README.md" Pack="true" PackagePath="" />
     </ItemGroup>

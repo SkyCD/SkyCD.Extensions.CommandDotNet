@@ -48,37 +48,15 @@ Add the `artifacts` directory as a local NuGet source in the consuming project.
 ## Usage
 
 The public namespaces follow the source folders. Use `Registration` for
-command paths and collisions, `DependencyInjection` for DryIoc integration,
-and `Console` for process I/O. If upgrading from 0.1.0, update imports of the
+command paths and collisions and `Console` for process I/O. If upgrading from 0.1.0, update imports of the
 root namespace to the corresponding namespaces shown below and replace
 `DynamicCommandRegistry<TCommand>` with `CommandCollection` and
 `RegisteredCommand.CommandInstance` with `RegisteredCommand.Command`.
 
 ### Use DryIoc
 
-If your project references [DryIoc.dll](https://www.nuget.org/packages/DryIoc.dll),
-pass its container or scope to `UseDryIoc`. You can register command classes
-from CommandDotNet's own discovery API.
-
-```csharp
-using CommandDotNet;
-using DryIoc;
-using SkyCD.Extensions.CommandDotNet.DependencyInjection;
-
-using var container = new Container();
-// Register your application services here.
-var runner = new AppRunner<GreetCommand>();
-foreach (var (type, _) in runner.GetCommandClassTypes())
-{
-    container.Register(type, ifAlreadyRegistered: IfAlreadyRegistered.Keep);
-}
-
-return runner.UseDryIoc(container).Run(args);
-```
-
-The caller owns the container or scope. Unregistered commands and argument
-models use CommandDotNet's normal activation. The extension package does
-not bring in DryIoc.dll automatically.
+[SkyCD.Extensions.CommandDotNet.DryIoc](https://github.com/SkyCD/SkyCD.Extensions.CommandDotNet.DryIoc)
+provides `appRunner.UseDryIoc(container)` as a separate integration.
 
 ### Register command types
 
