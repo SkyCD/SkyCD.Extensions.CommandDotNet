@@ -49,7 +49,7 @@ Add the `artifacts` directory as a local NuGet source in the consuming project.
 
 The public namespaces follow the source folders. Use `Registration` for
 command paths and collisions, `DependencyInjection` for DryIoc integration,
-`Localization` for translation lookups, and `Console` for process I/O. If upgrading from 0.1.0, update imports of the
+and `Console` for process I/O. If upgrading from 0.1.0, update imports of the
 root namespace to the corresponding namespaces shown below and replace
 `DynamicCommandRegistry<TCommand>` with `CommandCollection` and
 `RegisteredCommand.CommandInstance` with `RegisteredCommand.Command`.
@@ -147,35 +147,10 @@ directly or use `Count`. It keeps the first registration for each path.
 The host owns the lifetime and resolution of registered objects. Supply them
 through CommandDotNet's `UseDependencyResolver` extension or a DI container.
 
-### Localize help and framework messages
+### Connect an i18n provider
 
-Use translation keys in command and argument attributes. Supply your app's
-lookup when creating the runner.
-
-```csharp
-using CommandDotNet;
-using SkyCD.Extensions.CommandDotNet.Localization;
-
-return LocalizedAppRunner.Create(
-    typeof(CatalogCommands),
-    key => translations.TryGetValue(key, out var text) ? text : null)
-    .Run(args);
-
-public sealed class CatalogCommands
-{
-    [Command("open", Description = "commands.open.description")]
-    public void Open(string path) { }
-}
-```
-
-Framework strings use CommandDotNet resource member names such as
-`Help_Usage`. Pass `localizeFramework` if those strings use a different
-catalog or key scheme. Return `null` for a missing translation. Attribute
-names such as `open` remain the command syntax. The application owns the
-catalogs and culture selection.
-
-CommandDotNet 8 uses process-wide framework resources. Hosts that run
-different localized runners in one process must coordinate resource changes.
+[SkyCD.Extensions.CommandDotNet.I18n](https://github.com/SkyCD/SkyCD.Extensions.CommandDotNet.I18n)
+adds `appRunner.UseI18n(...)` as a separate integration.
 
 ### Write CLI output from a desktop application
 
