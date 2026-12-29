@@ -12,6 +12,7 @@
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="CommandDotNet" Version="8.1.1" />
+        <PackageReference Include="DryIoc.dll" Version="5.4.3" PrivateAssets="all" />
         <None Include="../../LICENSE" Pack="true" PackagePath="" />
         <None Include="../../README.md" Pack="true" PackagePath="" />
     </ItemGroup>

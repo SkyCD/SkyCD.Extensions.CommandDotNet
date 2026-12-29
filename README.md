@@ -54,6 +54,32 @@ root namespace to the corresponding namespaces shown below and replace
 `DynamicCommandRegistry<TCommand>` with `CommandCollection<TCommand>` and
 `RegisteredCommand.CommandInstance` with `RegisteredCommand.Command`.
 
+### Use DryIoc
+
+If your project references [DryIoc.dll](https://www.nuget.org/packages/DryIoc.dll),
+pass its container or scope to `UseDryIoc`. You can register command classes
+from CommandDotNet's own discovery API.
+
+```csharp
+using CommandDotNet;
+using DryIoc;
+using SkyCD.Extensions.CommandDotNet.DependencyInjection;
+
+using var container = new Container();
+// Register your application services here.
+var runner = new AppRunner<GreetCommand>();
+foreach (var (type, _) in runner.GetCommandClassTypes())
+{
+    container.Register(type, ifAlreadyRegistered: IfAlreadyRegistered.Keep);
+}
+
+return runner.UseDryIoc(container).Run(args);
+```
+
+The caller owns the container or scope. Unregistered commands and argument
+models use CommandDotNet's normal activation. The extension package does
+not bring in DryIoc.dll automatically.
+
 ### Resolve attribute-based commands at execution time
 
 For a single CommandDotNet runner, use `UseCommandFactory` with a factory or
