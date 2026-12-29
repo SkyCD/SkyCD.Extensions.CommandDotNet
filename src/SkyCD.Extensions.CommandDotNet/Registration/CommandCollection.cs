@@ -8,25 +8,23 @@ using CommandDotNet;
 namespace SkyCD.Extensions.CommandDotNet.Registration;
 
 /// <summary>Indexes CommandDotNet types or objects by command path.</summary>
-public sealed class CommandRegistrationCollection<TCommand> : IReadOnlyCollection<RegisteredCommand<TCommand>>
-    where TCommand : class
+public sealed class CommandCollection : IReadOnlyCollection<RegisteredCommand>
 {
-    private readonly Dictionary<string, RegisteredCommand<TCommand>> commandHandlers = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, RegisteredCommand> commandHandlers = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, List<CommandCollision>> collisions = new(StringComparer.OrdinalIgnoreCase);
-    private readonly List<TCommand> invalidCommands = [];
+    private readonly List<object> invalidCommands = [];
 
     public int Count => commandHandlers.Count;
     public IReadOnlyCollection<string> CommandPaths => commandHandlers.Keys;
-    public IEnumerable<RegisteredCommand<TCommand>> Commands => commandHandlers.Values;
     public IEnumerable<CommandCollision> Collisions => collisions.Values.SelectMany(static entries => entries);
-    public IReadOnlyList<TCommand> InvalidCommands => invalidCommands;
+    public IReadOnlyList<object> InvalidCommands => invalidCommands;
 
-    public IEnumerator<RegisteredCommand<TCommand>> GetEnumerator() => commandHandlers.Values.GetEnumerator();
+    public IEnumerator<RegisteredCommand> GetEnumerator() => commandHandlers.Values.GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     /// <summary>Replaces all registrations. Register types as roots or include parent and child instances to index nested paths.</summary>
-    public void Register(IEnumerable<TCommand> commands, Func<TCommand, string> getOwnerId)
+    public void Register(IEnumerable<object> commands, Func<object, string> getOwnerId)
     {
         commandHandlers.Clear();
         collisions.Clear();
@@ -57,7 +55,7 @@ public sealed class CommandRegistrationCollection<TCommand> : IReadOnlyCollectio
                 continue;
             }
 
-            commandHandlers.Add(path, new RegisteredCommand<TCommand>(ownerId, path, command));
+            commandHandlers.Add(path, new RegisteredCommand(ownerId, path, command));
         }
     }
 
@@ -65,7 +63,7 @@ public sealed class CommandRegistrationCollection<TCommand> : IReadOnlyCollectio
         collisions.TryGetValue(NormalizePath(commandPath), out var entries) ? entries : [];
 
     /// <summary>Finds the longest command prefix. Check its collisions before dispatching it.</summary>
-    public RegisteredCommand<TCommand>? ResolveCommand(IReadOnlyList<string> args, out int consumedTokens)
+    public RegisteredCommand? ResolveCommand(IReadOnlyList<string> args, out int consumedTokens)
     {
         consumedTokens = 0;
 
@@ -84,10 +82,10 @@ public sealed class CommandRegistrationCollection<TCommand> : IReadOnlyCollectio
         return null;
     }
 
-    private static IReadOnlyDictionary<TCommand, (TCommand Parent, string Name)> BuildParentMap(
-        IReadOnlyCollection<TCommand> commands)
+    private static IReadOnlyDictionary<object, (object Parent, string Name)> BuildParentMap(
+        IReadOnlyCollection<object> commands)
     {
-        var parentByChild = new Dictionary<TCommand, (TCommand Parent, string Name)>(ReferenceEqualityComparer.Instance);
+        var parentByChild = new Dictionary<object, (object Parent, string Name)>(ReferenceEqualityComparer.Instance);
         var commandSet = commands.ToHashSet(ReferenceEqualityComparer.Instance);
 
         foreach (var parent in commands)
@@ -102,7 +100,7 @@ public sealed class CommandRegistrationCollection<TCommand> : IReadOnlyCollectio
             {
                 if (property.GetIndexParameters().Length != 0 ||
                     property.GetCustomAttribute<SubcommandAttribute>() is not { } subcommand ||
-                    property.GetValue(parent) is not TCommand child ||
+                    property.GetValue(parent) is not { } child ||
                     !commandSet.Contains(child))
                 {
                     continue;
@@ -117,12 +115,12 @@ public sealed class CommandRegistrationCollection<TCommand> : IReadOnlyCollectio
     }
 
     private static string BuildCommandPath(
-        TCommand command,
-        IReadOnlyDictionary<TCommand, (TCommand Parent, string Name)> parentMap)
+        object command,
+        IReadOnlyDictionary<object, (object Parent, string Name)> parentMap)
     {
         var segments = new Stack<string>();
         var cursor = command;
-        var visited = new HashSet<TCommand>(ReferenceEqualityComparer.Instance);
+        var visited = new HashSet<object>(ReferenceEqualityComparer.Instance);
         while (visited.Add(cursor))
         {
             if (!parentMap.TryGetValue(cursor, out var entry))

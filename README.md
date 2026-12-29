@@ -51,7 +51,7 @@ The public namespaces follow the source folders. Use `Registration` for
 command paths and collisions, `Execution` for instance resolution, and
 `Console` for process I/O. If upgrading from 0.1.0, update imports of the
 root namespace to the corresponding namespaces shown below and replace
-`DynamicCommandRegistry<TCommand>` with `CommandRegistrationCollection<TCommand>` and
+`DynamicCommandRegistry<TCommand>` with `CommandCollection` and
 `RegisteredCommand.CommandInstance` with `RegisteredCommand.Command`.
 
 ### Use DryIoc
@@ -80,27 +80,9 @@ The caller owns the container or scope. Unregistered commands and argument
 models use CommandDotNet's normal activation. The extension package does
 not bring in DryIoc.dll automatically.
 
-### Inspect the runner's commands
-
-```csharp
-using SkyCD.Extensions.CommandDotNet.Discovery;
-
-var commands = appRunner.Commands;
-var exitCode = appRunner.Run(args);
-foreach (var command in commands)
-{
-    System.Console.WriteLine(command.Name);
-}
-```
-
-`Commands` returns the same read-only collection for each runner. Access it
-before running to observe the first command model. CommandDotNet supplies
-the command names, attributes, and nested `Subcommands` as it builds the
-model. Reading the property does not execute or construct a command.
-
 ### Register command types
 
-Use `CommandRegistrationCollection<Type>` when CommandDotNet should create the command
+Use `CommandCollection` when CommandDotNet should create the command
 objects. Register root types without supplying command names. The collection
 uses the name from `[Command("name")]` or the class name and passes the
 remaining method and nested subcommand arguments to CommandDotNet.
@@ -111,7 +93,7 @@ using System.Linq;
 using CommandDotNet;
 using SkyCD.Extensions.CommandDotNet.Registration;
 
-var collection = new CommandRegistrationCollection<Type>();
+var collection = new CommandCollection();
 collection.Register([typeof(GreetCommand)], _ => "example");
 var command = collection.ResolveCommand(args, out var consumed);
 if (command is null || collection.GetCollisions(command.CommandPath).Count > 0)
@@ -129,7 +111,6 @@ name. Include both parent and child instances to index paths connected by
 `[Subcommand]` properties. The collection honors `RenameAs` on those
 properties. Method commands, including methods marked with `[Command("name")]`,
 are dispatched by CommandDotNet after the collection matches the class path.
-Use `object` if your commands share no base type.
 
 ```csharp
 using System.Linq;
@@ -137,7 +118,7 @@ using CommandDotNet;
 using SkyCD.Extensions.CommandDotNet.Execution;
 using SkyCD.Extensions.CommandDotNet.Registration;
 
-var collection = new CommandRegistrationCollection<object>();
+var collection = new CommandCollection();
 collection.Register([new GreetCommand()], _ => "example");
 
 var command = collection.ResolveCommand(args, out var consumed);
@@ -161,7 +142,7 @@ public sealed class GreetCommand
 For `greet "Ada Lovelace"`, the collection consumes only `greet` and passes
 `Ada Lovelace` as one argument to CommandDotNet. Path lookup is
 case-insensitive and prefers the longest match. The collection implements
-`IReadOnlyCollection<RegisteredCommand<TCommand>>`, so you can enumerate it
+`IReadOnlyCollection<RegisteredCommand>`, so you can enumerate it
 directly or use `Count`. It keeps the first registration for each path.
 `GetCollisions` reports any later registrations for that path.
 
