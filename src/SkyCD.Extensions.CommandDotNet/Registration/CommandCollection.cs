@@ -7,7 +7,7 @@ using CommandDotNet;
 
 namespace SkyCD.Extensions.CommandDotNet.Registration;
 
-/// <summary>Indexes supplied CommandDotNet objects by their declared command and subcommand paths.</summary>
+/// <summary>Indexes CommandDotNet types or objects by command path.</summary>
 public sealed class CommandCollection<TCommand> : IReadOnlyCollection<RegisteredCommand<TCommand>>
     where TCommand : class
 {
@@ -25,7 +25,7 @@ public sealed class CommandCollection<TCommand> : IReadOnlyCollection<Registered
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    /// <summary>Replaces all registrations. Include both parent and child instances to index nested paths.</summary>
+    /// <summary>Replaces all registrations. Register types as roots or include parent and child instances to index nested paths.</summary>
     public void Register(IEnumerable<TCommand> commands, Func<TCommand, string> getOwnerId)
     {
         commandHandlers.Clear();
@@ -36,7 +36,9 @@ public sealed class CommandCollection<TCommand> : IReadOnlyCollection<Registered
         var parentMap = BuildParentMap(commandSet);
         foreach (var command in commandSet)
         {
-            var path = NormalizePath(BuildCommandPath(command, parentMap));
+            var path = NormalizePath(command is Type commandType
+                ? GetDeclaredCommandName(commandType) ?? commandType.Name
+                : BuildCommandPath(command, parentMap));
             if (path.Length == 0)
             {
                 invalidCommands.Add(command);
@@ -90,6 +92,11 @@ public sealed class CommandCollection<TCommand> : IReadOnlyCollection<Registered
 
         foreach (var parent in commands)
         {
+            if (parent is Type)
+            {
+                continue;
+            }
+
             foreach (var property in parent.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public |
                                                                     BindingFlags.NonPublic))
             {

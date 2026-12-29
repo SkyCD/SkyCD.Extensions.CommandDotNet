@@ -51,9 +51,34 @@ The public namespaces follow the source folders. Use `Registration` for
 command paths and collisions, `Execution` for instance resolution, and
 `Console` for process I/O. If upgrading from 0.1.0, update imports of the
 root namespace to the corresponding namespaces shown below and replace
-`DynamicCommandRegistry<TCommand>` with `CommandCollection<TCommand>`.
+`DynamicCommandRegistry<TCommand>` with `CommandCollection<TCommand>` and
+`RegisteredCommand.CommandInstance` with `RegisteredCommand.Command`.
 
-### Register and dispatch commands
+### Register command types
+
+Use `CommandCollection<Type>` when CommandDotNet should create the command
+objects. Register root types without supplying command names. The collection
+uses the name from `[Command("name")]` or the class name and passes the
+remaining method and nested subcommand arguments to CommandDotNet.
+
+```csharp
+using System;
+using System.Linq;
+using CommandDotNet;
+using SkyCD.Extensions.CommandDotNet.Registration;
+
+var collection = new CommandCollection<Type>();
+collection.Register([typeof(GreetCommand)], _ => "example");
+var command = collection.ResolveCommand(args, out var consumed);
+if (command is null || collection.GetCollisions(command.CommandPath).Count > 0)
+{
+    return 2;
+}
+
+return new AppRunner(command.CommandType).Run(args.Skip(consumed).ToArray());
+```
+
+### Register existing command instances
 
 Mark a root type with `[Command("name")]` or use `[Command]` to use its class
 name. Include both parent and child instances to index paths connected by
@@ -77,8 +102,8 @@ if (command is null || collection.GetCollisions(command.CommandPath).Count > 0)
     return 2;
 }
 
-return new AppRunner(command.CommandInstance.GetType())
-    .UseCommandInstance(command.CommandInstance)
+return new AppRunner(command.CommandType)
+    .UseCommandInstance(command.Command)
     .Run(args.Skip(consumed).ToArray());
 
 [Command("greet")]

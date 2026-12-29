@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using global::CommandDotNet;
@@ -22,8 +23,8 @@ public sealed class CommandDispatchTests
         Assert.Equal(2, consumed);
         Assert.Empty(collection.GetCollisions(command.CommandPath));
 
-        var runner = new AppRunner(command.CommandInstance.GetType())
-            .UseCommandInstance(command.CommandInstance);
+        var runner = new AppRunner(command.CommandType)
+            .UseCommandInstance(command.Command);
 
         Assert.Equal(0, runner.Run(args.Skip(consumed).ToArray()));
         Assert.Equal("Ada Lovelace", root.Greet.Name);
@@ -58,11 +59,42 @@ public sealed class CommandDispatchTests
         Assert.NotNull(command);
         Assert.Equal(2, consumed);
 
-        var runner = new AppRunner(command.CommandInstance.GetType())
-            .UseCommandInstance(command.CommandInstance);
+        var runner = new AppRunner(command.CommandType)
+            .UseCommandInstance(command.Command);
 
         Assert.Equal(0, runner.Run(args.Skip(consumed).ToArray()));
-        Assert.Equal("Ada Lovelace", Assert.IsType<DefaultNamedCommand>(command.CommandInstance).Name);
+        Assert.Equal("Ada Lovelace", Assert.IsType<DefaultNamedCommand>(command.Command).Name);
+    }
+
+    [Theory]
+    [InlineData(typeof(TypeOnlyCommand), "TypeOnlyCommand")]
+    [InlineData(typeof(NamedTypeOnlyCommand), "named")]
+    public void Dispatch_RegistersTypesAndLetsCommandDotNetActivateThem(Type type, string rootName)
+    {
+        var collection = new CommandCollection<Type>();
+        collection.Register([type], _ => "example");
+        string[] args = [rootName, "ping"];
+
+        var command = collection.ResolveCommand(args, out var consumed);
+        Assert.NotNull(command);
+        Assert.Equal(1, consumed);
+        Assert.Same(type, command.CommandType);
+        Assert.Same(type, command.Command);
+
+        Assert.Equal(17, new AppRunner(command.CommandType).Run(args.Skip(consumed).ToArray()));
+    }
+
+    public sealed class TypeOnlyCommand
+    {
+        [Command("ping")]
+        public int Ping() => 17;
+    }
+
+    [Command("named")]
+    public sealed class NamedTypeOnlyCommand
+    {
+        [Command("ping")]
+        public int Ping() => 17;
     }
 
     [Command]
