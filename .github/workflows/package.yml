@@ -1,0 +1,36 @@
+name: Publish CommandDotNet extension
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      PROJECT: src/SkyCD.Extensions.CommandDotNet/SkyCD.Extensions.CommandDotNet.csproj
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore "$PROJECT" --locked-mode
+      - run: dotnet format "$PROJECT" --verify-no-changes --no-restore --verbosity minimal
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: license
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+          trivy-config: trivy.yaml
+      - run: dotnet pack "$PROJECT" --configuration Release --no-restore --output artifacts
+      - run: dotnet nuget push 'artifacts/*.nupkg' --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" --api-key "$PACKAGE_TOKEN" --skip-duplicate
+        env:
+          PACKAGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
