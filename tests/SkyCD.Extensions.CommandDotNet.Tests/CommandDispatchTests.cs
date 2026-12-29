@@ -43,6 +43,47 @@ public sealed class CommandDispatchTests
         Assert.Single(collection.GetCollisions("tools"));
     }
 
+    [Theory]
+    [InlineData("people")]
+    [InlineData("DefaultNamedCommand")]
+    public void Dispatch_HonorsSubcommandAttributeNamesAndLeavesMethodCommandsToCommandDotNet(
+        string subcommand)
+    {
+        var root = new AttributeCommands();
+        var collection = new CommandCollection<object>();
+        collection.Register([root, root.People, root.DefaultName], _ => "example");
+        string[] args = ["AttributeCommands", subcommand, "say-hello", "Ada Lovelace"];
+
+        var command = collection.ResolveCommand(args, out var consumed);
+        Assert.NotNull(command);
+        Assert.Equal(2, consumed);
+
+        var runner = new AppRunner(command.CommandInstance.GetType())
+            .UseCommandInstance(command.CommandInstance);
+
+        Assert.Equal(0, runner.Run(args.Skip(consumed).ToArray()));
+        Assert.Equal("Ada Lovelace", Assert.IsType<DefaultNamedCommand>(command.CommandInstance).Name);
+    }
+
+    [Command]
+    public sealed class AttributeCommands
+    {
+        [Subcommand(RenameAs = "people")]
+        public DefaultNamedCommand People { get; } = new();
+
+        [Subcommand]
+        public DefaultNamedCommand DefaultName { get; } = new();
+    }
+
+    [Command]
+    public sealed class DefaultNamedCommand
+    {
+        public string? Name { get; private set; }
+
+        [Command("say-hello")]
+        public void SayHello(string name) => Name = name;
+    }
+
     [Command("tools")]
     public sealed class RootCommand
     {

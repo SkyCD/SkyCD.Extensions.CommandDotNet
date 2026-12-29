@@ -82,10 +82,10 @@ public sealed class CommandCollection<TCommand> : IReadOnlyCollection<Registered
         return null;
     }
 
-    private static IReadOnlyDictionary<TCommand, TCommand> BuildParentMap(
+    private static IReadOnlyDictionary<TCommand, (TCommand Parent, string Name)> BuildParentMap(
         IReadOnlyCollection<TCommand> commands)
     {
-        var parentByChild = new Dictionary<TCommand, TCommand>(ReferenceEqualityComparer.Instance);
+        var parentByChild = new Dictionary<TCommand, (TCommand Parent, string Name)>(ReferenceEqualityComparer.Instance);
         var commandSet = commands.ToHashSet(ReferenceEqualityComparer.Instance);
 
         foreach (var parent in commands)
@@ -93,22 +93,16 @@ public sealed class CommandCollection<TCommand> : IReadOnlyCollection<Registered
             foreach (var property in parent.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public |
                                                                     BindingFlags.NonPublic))
             {
-                if (property.GetIndexParameters().Length != 0 || property.GetCustomAttribute<SubcommandAttribute>() is null)
+                if (property.GetIndexParameters().Length != 0 ||
+                    property.GetCustomAttribute<SubcommandAttribute>() is not { } subcommand ||
+                    property.GetValue(parent) is not TCommand child ||
+                    !commandSet.Contains(child))
                 {
                     continue;
                 }
 
-                if (property.GetValue(parent) is not TCommand child)
-                {
-                    continue;
-                }
-
-                if (!commandSet.Contains(child))
-                {
-                    continue;
-                }
-
-                parentByChild.TryAdd(child, parent);
+                var name = subcommand.RenameAs ?? GetDeclaredCommandName(property.PropertyType) ?? property.PropertyType.Name;
+                parentByChild.TryAdd(child, (parent, name));
             }
         }
 
@@ -117,50 +111,34 @@ public sealed class CommandCollection<TCommand> : IReadOnlyCollection<Registered
 
     private static string BuildCommandPath(
         TCommand command,
-        IReadOnlyDictionary<TCommand, TCommand> parentMap)
+        IReadOnlyDictionary<TCommand, (TCommand Parent, string Name)> parentMap)
     {
         var segments = new Stack<string>();
         var cursor = command;
         var visited = new HashSet<TCommand>(ReferenceEqualityComparer.Instance);
         while (visited.Add(cursor))
         {
-            var segment = GetDeclaredCommandName(cursor.GetType());
-            if (!string.IsNullOrWhiteSpace(segment))
+            if (!parentMap.TryGetValue(cursor, out var entry))
             {
-                segments.Push(segment.Trim());
-            }
+                if (GetDeclaredCommandName(cursor.GetType()) is { } rootName)
+                {
+                    segments.Push(rootName);
+                }
 
-            if (!parentMap.TryGetValue(cursor, out var parent))
-            {
                 return string.Join(' ', segments);
             }
 
-            cursor = parent;
+            segments.Push(entry.Name);
+            cursor = entry.Parent;
         }
 
         return string.Empty;
     }
 
-    private static string GetDeclaredCommandName(Type commandType)
-    {
-        var commandAttributeData =
-            commandType.CustomAttributes.FirstOrDefault(attribute =>
-                attribute.AttributeType == typeof(CommandAttribute));
-        if (commandAttributeData is null)
-        {
-            return string.Empty;
-        }
-
-        if (commandAttributeData.ConstructorArguments.Count > 0
-            && commandAttributeData.ConstructorArguments[0].ArgumentType == typeof(string)
-            && commandAttributeData.ConstructorArguments[0].Value is string ctorValue
-            && !string.IsNullOrWhiteSpace(ctorValue))
-        {
-            return ctorValue.Trim();
-        }
-
-        return string.Empty;
-    }
+    private static string? GetDeclaredCommandName(Type commandType) =>
+        commandType.GetCustomAttribute<CommandAttribute>() is { } command
+            ? command.Name ?? commandType.Name
+            : null;
 
     private static string NormalizePath(IEnumerable<string> tokens)
     {

@@ -55,9 +55,12 @@ root namespace to the corresponding namespaces shown below and replace
 
 ### Register and dispatch commands
 
-Give each registered type an explicit `[Command("name")]`. Include both
-parent and child instances to index paths connected by `[Subcommand]`
-properties. Use `object` if your commands share no base type.
+Mark a root type with `[Command("name")]` or use `[Command]` to use its class
+name. Include both parent and child instances to index paths connected by
+`[Subcommand]` properties. The collection honors `RenameAs` on those
+properties. Method commands, including methods marked with `[Command("name")]`,
+are dispatched by CommandDotNet after the collection matches the class path.
+Use `object` if your commands share no base type.
 
 ```csharp
 using System.Linq;
