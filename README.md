@@ -75,7 +75,7 @@ if (command is null || collection.GetCollisions(command.CommandPath).Count > 0)
 }
 
 return new AppRunner(command.CommandInstance.GetType())
-    .UseDependencyResolver(new CommandInstanceResolver(command.CommandInstance))
+    .UseCommandInstance(command.CommandInstance)
     .Run(args.Skip(consumed).ToArray());
 
 [Command("greet")]
@@ -92,6 +92,9 @@ case-insensitive and prefers the longest match. The collection implements
 `IReadOnlyCollection<RegisteredCommand<TCommand>>`, so you can enumerate it
 directly or use `Count`. It keeps the first registration for each path.
 `GetCollisions` reports any later registrations for that path.
+
+`UseCommandInstance` configures the runner to use your existing command
+instance and its subcommands. It replaces the runner's dependency resolver.
 
 ### Write CLI output from a desktop application
 

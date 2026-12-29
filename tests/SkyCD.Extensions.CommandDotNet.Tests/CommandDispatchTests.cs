@@ -23,7 +23,7 @@ public sealed class CommandDispatchTests
         Assert.Empty(collection.GetCollisions(command.CommandPath));
 
         var runner = new AppRunner(command.CommandInstance.GetType())
-            .UseDependencyResolver(new CommandInstanceResolver(command.CommandInstance));
+            .UseCommandInstance(command.CommandInstance);
 
         Assert.Equal(0, runner.Run(args.Skip(consumed).ToArray()));
         Assert.Equal("Ada Lovelace", root.Greet.Name);
