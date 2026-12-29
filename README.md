@@ -80,25 +80,6 @@ The caller owns the container or scope. Unregistered commands and argument
 models use CommandDotNet's normal activation. The extension package does
 not bring in DryIoc.dll automatically.
 
-### Resolve attribute-based commands at execution time
-
-For a single CommandDotNet runner, use `UseCommandFactory` with a factory or
-service provider. The runner discovers command classes from its own model,
-including attributed subcommands. The factory can return `null` to use
-CommandDotNet's default activation.
-
-```csharp
-using CommandDotNet;
-using SkyCD.Extensions.CommandDotNet.Execution;
-
-var runner = new AppRunner<GreetCommand>()
-    .UseCommandFactory(type => services.GetService(type));
-return runner.Run(args);
-```
-
-Use a command collection when you need to choose among several root commands
-at runtime.
-
 ### Inspect the runner's commands
 
 ```csharp
@@ -166,7 +147,7 @@ if (command is null || collection.GetCollisions(command.CommandPath).Count > 0)
 }
 
 return new AppRunner(command.CommandType)
-    .UseRegisteredCommand(command)
+    .UseDependencyResolver(new CommandInstanceResolver(command.Command))
     .Run(args.Skip(consumed).ToArray());
 
 [Command("greet")]
@@ -184,8 +165,8 @@ case-insensitive and prefers the longest match. The collection implements
 directly or use `Count`. It keeps the first registration for each path.
 `GetCollisions` reports any later registrations for that path.
 
-`UseRegisteredCommand` supplies the registered object and its subcommands
-to the runner. Type registrations use the runner's normal activation.
+`CommandInstanceResolver` supplies the registered object and its subcommands
+through CommandDotNet's `UseDependencyResolver` extension.
 
 ### Write CLI output from a desktop application
 

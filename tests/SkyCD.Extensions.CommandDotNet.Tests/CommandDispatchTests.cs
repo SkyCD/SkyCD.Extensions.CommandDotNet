@@ -23,7 +23,7 @@ public sealed class CommandDispatchTests
         Assert.Equal(2, consumed);
         Assert.Empty(collection.GetCollisions(command.CommandPath));
 
-        var runner = new AppRunner(command.CommandType).UseRegisteredCommand(command);
+        var runner = new AppRunner(command.CommandType).UseDependencyResolver(new CommandInstanceResolver(command.Command));
 
         Assert.Equal(0, runner.Run(args.Skip(consumed).ToArray()));
         Assert.Equal("Ada Lovelace", root.Greet.Name);
@@ -58,7 +58,7 @@ public sealed class CommandDispatchTests
         Assert.NotNull(command);
         Assert.Equal(2, consumed);
 
-        var runner = new AppRunner(command.CommandType).UseRegisteredCommand(command);
+        var runner = new AppRunner(command.CommandType).UseDependencyResolver(new CommandInstanceResolver(command.Command));
 
         Assert.Equal(0, runner.Run(args.Skip(consumed).ToArray()));
         Assert.Equal("Ada Lovelace", Assert.IsType<DefaultNamedCommand>(command.Command).Name);
