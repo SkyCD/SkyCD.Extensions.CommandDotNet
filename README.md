@@ -24,7 +24,7 @@ process's console and redirected output.
 
 ### From GitHub Packages
 
-With the [SkyCD NuGet feed configured for authentication](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-nuget-registry),
+With the [SkyCD NuGet feed configured for authentication](https://docs.github.com/en/packages/working-with-a-github-packages-collection/working-with-the-nuget-collection),
 run the following from the consuming project directory.
 
 ```sh
@@ -50,7 +50,8 @@ Add the `artifacts` directory as a local NuGet source in the consuming project.
 The public namespaces follow the source folders. Use `Registration` for
 command paths and collisions, `Execution` for instance resolution, and
 `Console` for process I/O. If upgrading from 0.1.0, update imports of the
-root namespace to the corresponding namespaces shown below.
+root namespace to the corresponding namespaces shown below and replace
+`DynamicCommandRegistry<TCommand>` with `DynamicCommandCollection<TCommand>`.
 
 ### Register and dispatch commands
 
@@ -64,11 +65,11 @@ using CommandDotNet;
 using SkyCD.Extensions.CommandDotNet.Execution;
 using SkyCD.Extensions.CommandDotNet.Registration;
 
-var registry = new DynamicCommandRegistry<object>();
-registry.Register([new GreetCommand()], _ => "example");
+var collection = new DynamicCommandCollection<object>();
+collection.Register([new GreetCommand()], _ => "example");
 
-var command = registry.ResolveCommand(args, out var consumed);
-if (command is null || registry.GetCollisions(command.CommandPath).Count > 0)
+var command = collection.ResolveCommand(args, out var consumed);
+if (command is null || collection.GetCollisions(command.CommandPath).Count > 0)
 {
     return 2;
 }
@@ -85,9 +86,9 @@ public sealed class GreetCommand
 }
 ```
 
-For `greet "Ada Lovelace"`, the registry consumes only `greet` and passes
+For `greet "Ada Lovelace"`, the collection consumes only `greet` and passes
 `Ada Lovelace` as one argument to CommandDotNet. Path lookup is
-case-insensitive and prefers the longest match. The registry implements
+case-insensitive and prefers the longest match. The collection implements
 `IReadOnlyCollection<RegisteredCommand<TCommand>>`, so you can enumerate it
 directly or use `Count`. It keeps the first registration for each path.
 `GetCollisions` reports any later registrations for that path.

@@ -13,14 +13,14 @@ public sealed class CommandDispatchTests
     public void Dispatch_ParsesRemainingArgumentsOnRegisteredInstance()
     {
         var root = new RootCommand();
-        var registry = new DynamicCommandRegistry<object>();
-        registry.Register([root, root.Greet], _ => "example");
+        var collection = new DynamicCommandCollection<object>();
+        collection.Register([root, root.Greet], _ => "example");
         string[] args = ["tools", "greet", "Ada Lovelace"];
 
-        var command = registry.ResolveCommand(args, out var consumed);
+        var command = collection.ResolveCommand(args, out var consumed);
         Assert.NotNull(command);
         Assert.Equal(2, consumed);
-        Assert.Empty(registry.GetCollisions(command.CommandPath));
+        Assert.Empty(collection.GetCollisions(command.CommandPath));
 
         var runner = new AppRunner(command.CommandInstance.GetType())
             .UseDependencyResolver(new CommandInstanceResolver(command.CommandInstance));
@@ -30,17 +30,17 @@ public sealed class CommandDispatchTests
     }
 
     [Fact]
-    public void RegistryCollection_EnumeratesOneRegistrationPerPath()
+    public void Collection_EnumeratesOneRegistrationPerPath()
     {
         var root = new RootCommand();
-        var registry = new DynamicCommandRegistry<object>();
-        registry.Register([root, root.Greet, new RootCommand()], _ => "example");
+        var collection = new DynamicCommandCollection<object>();
+        collection.Register([root, root.Greet, new RootCommand()], _ => "example");
 
-        IReadOnlyCollection<RegisteredCommand<object>> commands = registry;
+        IReadOnlyCollection<RegisteredCommand<object>> commands = collection;
 
         Assert.Equal(2, commands.Count);
         Assert.Equal(["tools", "tools greet"], commands.Select(command => command.CommandPath).OrderBy(path => path));
-        Assert.Single(registry.GetCollisions("tools"));
+        Assert.Single(collection.GetCollisions("tools"));
     }
 
     [Command("tools")]
