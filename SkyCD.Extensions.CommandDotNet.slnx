@@ -1,0 +1,8 @@
+<Solution>
+    <Folder Name="/src/">
+        <Project Path="src/SkyCD.Extensions.CommandDotNet/SkyCD.Extensions.CommandDotNet.csproj" />
+    </Folder>
+    <Folder Name="/tests/">
+        <Project Path="tests/SkyCD.Extensions.CommandDotNet.Tests/SkyCD.Extensions.CommandDotNet.Tests.csproj" />
+    </Folder>
+</Solution>
