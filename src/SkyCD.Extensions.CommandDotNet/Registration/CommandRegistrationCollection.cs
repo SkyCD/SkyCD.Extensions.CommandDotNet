@@ -8,7 +8,7 @@ using CommandDotNet;
 namespace SkyCD.Extensions.CommandDotNet.Registration;
 
 /// <summary>Indexes CommandDotNet types or objects by command path.</summary>
-public sealed class CommandCollection<TCommand> : IReadOnlyCollection<RegisteredCommand<TCommand>>
+public sealed class CommandRegistrationCollection<TCommand> : IReadOnlyCollection<RegisteredCommand<TCommand>>
     where TCommand : class
 {
     private readonly Dictionary<string, RegisteredCommand<TCommand>> commandHandlers = new(StringComparer.OrdinalIgnoreCase);

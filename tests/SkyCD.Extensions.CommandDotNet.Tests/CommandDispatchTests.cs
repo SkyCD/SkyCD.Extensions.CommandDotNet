@@ -14,7 +14,7 @@ public sealed class CommandDispatchTests
     public void Dispatch_ParsesRemainingArgumentsOnRegisteredInstance()
     {
         var root = new RootCommand();
-        var collection = new CommandCollection<object>();
+        var collection = new CommandRegistrationCollection<object>();
         collection.Register([root, root.Greet], _ => "example");
         string[] args = ["tools", "greet", "Ada Lovelace"];
 
@@ -33,7 +33,7 @@ public sealed class CommandDispatchTests
     public void Collection_EnumeratesOneRegistrationPerPath()
     {
         var root = new RootCommand();
-        var collection = new CommandCollection<object>();
+        var collection = new CommandRegistrationCollection<object>();
         collection.Register([root, root.Greet, new RootCommand()], _ => "example");
 
         IReadOnlyCollection<RegisteredCommand<object>> commands = collection;
@@ -50,7 +50,7 @@ public sealed class CommandDispatchTests
         string subcommand)
     {
         var root = new AttributeCommands();
-        var collection = new CommandCollection<object>();
+        var collection = new CommandRegistrationCollection<object>();
         collection.Register([root, root.People, root.DefaultName], _ => "example");
         string[] args = ["AttributeCommands", subcommand, "say-hello", "Ada Lovelace"];
 
@@ -69,7 +69,7 @@ public sealed class CommandDispatchTests
     [InlineData(typeof(NamedTypeOnlyCommand), "named")]
     public void Dispatch_RegistersTypesAndLetsCommandDotNetActivateThem(Type type, string rootName)
     {
-        var collection = new CommandCollection<Type>();
+        var collection = new CommandRegistrationCollection<Type>();
         collection.Register([type], _ => "example");
         string[] args = [rootName, "ping"];
 
