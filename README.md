@@ -51,7 +51,7 @@ The public namespaces follow the source folders. Use `Registration` for
 command paths and collisions, `Execution` for instance resolution, and
 `Console` for process I/O. If upgrading from 0.1.0, update imports of the
 root namespace to the corresponding namespaces shown below and replace
-`DynamicCommandRegistry<TCommand>` with `DynamicCommandCollection<TCommand>`.
+`DynamicCommandRegistry<TCommand>` with `CommandCollection<TCommand>`.
 
 ### Register and dispatch commands
 
@@ -65,7 +65,7 @@ using CommandDotNet;
 using SkyCD.Extensions.CommandDotNet.Execution;
 using SkyCD.Extensions.CommandDotNet.Registration;
 
-var collection = new DynamicCommandCollection<object>();
+var collection = new CommandCollection<object>();
 collection.Register([new GreetCommand()], _ => "example");
 
 var command = collection.ResolveCommand(args, out var consumed);

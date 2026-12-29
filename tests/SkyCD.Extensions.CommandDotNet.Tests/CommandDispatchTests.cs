@@ -13,7 +13,7 @@ public sealed class CommandDispatchTests
     public void Dispatch_ParsesRemainingArgumentsOnRegisteredInstance()
     {
         var root = new RootCommand();
-        var collection = new DynamicCommandCollection<object>();
+        var collection = new CommandCollection<object>();
         collection.Register([root, root.Greet], _ => "example");
         string[] args = ["tools", "greet", "Ada Lovelace"];
 
@@ -33,7 +33,7 @@ public sealed class CommandDispatchTests
     public void Collection_EnumeratesOneRegistrationPerPath()
     {
         var root = new RootCommand();
-        var collection = new DynamicCommandCollection<object>();
+        var collection = new CommandCollection<object>();
         collection.Register([root, root.Greet, new RootCommand()], _ => "example");
 
         IReadOnlyCollection<RegisteredCommand<object>> commands = collection;
