@@ -64,7 +64,7 @@ remaining method and nested subcommand arguments to CommandDotNet.
 ```csharp
 using System;
 using System.Linq;
-using CommandDotNet;
+using SkyCD.Extensions.CommandDotNet.Execution;
 using SkyCD.Extensions.CommandDotNet.Registration;
 
 var collection = new CommandCollection<Type>();
@@ -75,7 +75,7 @@ if (command is null || collection.GetCollisions(command.CommandPath).Count > 0)
     return 2;
 }
 
-return new AppRunner(command.CommandType).Run(args.Skip(consumed).ToArray());
+return command.CreateRunner().Run(args.Skip(consumed).ToArray());
 ```
 
 ### Register existing command instances
@@ -102,9 +102,7 @@ if (command is null || collection.GetCollisions(command.CommandPath).Count > 0)
     return 2;
 }
 
-return new AppRunner(command.CommandType)
-    .UseCommandInstance(command.Command)
-    .Run(args.Skip(consumed).ToArray());
+return command.CreateRunner().Run(args.Skip(consumed).ToArray());
 
 [Command("greet")]
 public sealed class GreetCommand
@@ -121,8 +119,10 @@ case-insensitive and prefers the longest match. The collection implements
 directly or use `Count`. It keeps the first registration for each path.
 `GetCollisions` reports any later registrations for that path.
 
-`UseCommandInstance` configures the runner to use your existing command
-instance and its subcommands. It replaces the runner's dependency resolver.
+`CreateRunner()` works with types and instances. For an existing runner, call
+`runner.UseRegisteredCommand(command)`. Instance registrations use a resolver
+that supplies the registered object and its subcommands. Type registrations
+use the runner's normal activation.
 
 ### Write CLI output from a desktop application
 

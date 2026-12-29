@@ -1,16 +1,23 @@
 using System;
 using CommandDotNet;
+using SkyCD.Extensions.CommandDotNet.Registration;
 
 namespace SkyCD.Extensions.CommandDotNet.Execution;
 
 public static class AppRunnerExtensions
 {
-    /// <summary>Registers an existing command instance and its subcommands as the runner's dependency resolver.</summary>
-    public static AppRunner UseCommandInstance(this AppRunner runner, object commandInstance, Action<object>? onResolved = null)
+    /// <summary>Uses the registered object when one exists. Type registrations use the runner's configured activation.</summary>
+    public static AppRunner UseRegisteredCommand<TCommand>(
+        this AppRunner runner,
+        RegisteredCommand<TCommand> command,
+        Action<object>? onResolved = null)
+        where TCommand : class
     {
         ArgumentNullException.ThrowIfNull(runner);
-        ArgumentNullException.ThrowIfNull(commandInstance);
+        ArgumentNullException.ThrowIfNull(command);
 
-        return runner.UseDependencyResolver(new CommandInstanceResolver(commandInstance, onResolved));
+        return command.Command is Type
+            ? runner
+            : runner.UseDependencyResolver(new CommandInstanceResolver(command.Command, onResolved));
     }
 }

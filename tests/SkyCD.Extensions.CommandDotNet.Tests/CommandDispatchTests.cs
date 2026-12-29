@@ -23,8 +23,7 @@ public sealed class CommandDispatchTests
         Assert.Equal(2, consumed);
         Assert.Empty(collection.GetCollisions(command.CommandPath));
 
-        var runner = new AppRunner(command.CommandType)
-            .UseCommandInstance(command.Command);
+        var runner = command.CreateRunner();
 
         Assert.Equal(0, runner.Run(args.Skip(consumed).ToArray()));
         Assert.Equal("Ada Lovelace", root.Greet.Name);
@@ -59,8 +58,7 @@ public sealed class CommandDispatchTests
         Assert.NotNull(command);
         Assert.Equal(2, consumed);
 
-        var runner = new AppRunner(command.CommandType)
-            .UseCommandInstance(command.Command);
+        var runner = command.CreateRunner();
 
         Assert.Equal(0, runner.Run(args.Skip(consumed).ToArray()));
         Assert.Equal("Ada Lovelace", Assert.IsType<DefaultNamedCommand>(command.Command).Name);
@@ -81,7 +79,7 @@ public sealed class CommandDispatchTests
         Assert.Same(type, command.CommandType);
         Assert.Same(type, command.Command);
 
-        Assert.Equal(17, new AppRunner(command.CommandType).Run(args.Skip(consumed).ToArray()));
+        Assert.Equal(17, command.CreateRunner().Run(args.Skip(consumed).ToArray()));
     }
 
     public sealed class TypeOnlyCommand
