@@ -54,6 +54,25 @@ root namespace to the corresponding namespaces shown below and replace
 `DynamicCommandRegistry<TCommand>` with `CommandCollection<TCommand>` and
 `RegisteredCommand.CommandInstance` with `RegisteredCommand.Command`.
 
+### Resolve attribute-based commands at execution time
+
+For a single CommandDotNet runner, use `UseCommandFactory` with a factory or
+service provider. The runner discovers command classes from its own model,
+including attributed subcommands. The factory can return `null` to use
+CommandDotNet's default activation.
+
+```csharp
+using CommandDotNet;
+using SkyCD.Extensions.CommandDotNet.Execution;
+
+var runner = new AppRunner<GreetCommand>()
+    .UseCommandFactory(type => services.GetService(type));
+return runner.Run(args);
+```
+
+Use a command collection when you need to choose among several root commands
+at runtime.
+
 ### Register command types
 
 Use `CommandCollection<Type>` when CommandDotNet should create the command
