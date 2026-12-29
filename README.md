@@ -147,9 +147,9 @@ directly or use `Count`. It keeps the first registration for each path.
 The host owns the lifetime and resolution of registered objects. Supply them
 through CommandDotNet's `UseDependencyResolver` extension or a DI container.
 
-### Connect an i18n provider
+### Connect I18Next.Net
 
-[SkyCD.Extensions.CommandDotNet.I18n](https://github.com/SkyCD/SkyCD.Extensions.CommandDotNet.I18n)
+[SkyCD.Extensions.CommandDotNet.I18Next](https://github.com/SkyCD/SkyCD.Extensions.CommandDotNet.I18Next)
 adds `appRunner.UseI18n(...)` as a separate integration.
 
 ### Write CLI output from a desktop application
