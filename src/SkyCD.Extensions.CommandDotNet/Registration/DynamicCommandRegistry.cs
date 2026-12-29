@@ -4,7 +4,7 @@ using System.Linq;
 using System.Reflection;
 using CommandDotNet;
 
-namespace SkyCD.Extensions.CommandDotNet;
+namespace SkyCD.Extensions.CommandDotNet.Registration;
 
 /// <summary>Indexes supplied CommandDotNet objects by their declared command and subcommand paths.</summary>
 public sealed class DynamicCommandRegistry<TCommand> where TCommand : class

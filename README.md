@@ -28,7 +28,7 @@ With the [SkyCD NuGet feed configured for authentication](https://docs.github.co
 run the following from the consuming project directory.
 
 ```sh
-dotnet add package SkyCD.Extensions.CommandDotNet --version 0.1.0
+dotnet add package SkyCD.Extensions.CommandDotNet --version 0.2.0
 ```
 
 If your project uses package source mapping, map
@@ -47,6 +47,11 @@ Add the `artifacts` directory as a local NuGet source in the consuming project.
 
 ## Usage
 
+The public namespaces follow the source folders. Use `Registration` for
+command paths and collisions, `Execution` for instance resolution, and
+`Console` for process I/O. If upgrading from 0.1.0, update imports of the
+root namespace to the corresponding namespaces shown below.
+
 ### Register and dispatch commands
 
 Give each registered type an explicit `[Command("name")]`. Include both
@@ -56,7 +61,8 @@ properties. Use `object` if your commands share no base type.
 ```csharp
 using System.Linq;
 using CommandDotNet;
-using SkyCD.Extensions.CommandDotNet;
+using SkyCD.Extensions.CommandDotNet.Execution;
+using SkyCD.Extensions.CommandDotNet.Registration;
 
 var registry = new DynamicCommandRegistry<object>();
 registry.Register([new GreetCommand()], _ => "example");
@@ -87,7 +93,7 @@ duplicate registrations for the matched path.
 ### Write CLI output from a desktop application
 
 ```csharp
-using SkyCD.Extensions.CommandDotNet;
+using SkyCD.Extensions.CommandDotNet.Console;
 
 ProcessConsole.TryAttachWindowsConsole();
 var stdout = ProcessConsole.CreateOutputWriter();

@@ -4,7 +4,7 @@ using System.Reflection;
 using CommandDotNet;
 using CommandDotNet.Builders;
 
-namespace SkyCD.Extensions.CommandDotNet;
+namespace SkyCD.Extensions.CommandDotNet.Execution;
 
 /// <summary>Resolves existing command objects and their subcommands for an AppRunner.</summary>
 public sealed class CommandInstanceResolver(object commandInstance, Action<object>? onResolved = null) : IDependencyResolver

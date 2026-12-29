@@ -1,5 +1,7 @@
 using System.Linq;
 using global::CommandDotNet;
+using SkyCD.Extensions.CommandDotNet.Execution;
+using SkyCD.Extensions.CommandDotNet.Registration;
 using Xunit;
 
 namespace SkyCD.Extensions.CommandDotNet.Tests;

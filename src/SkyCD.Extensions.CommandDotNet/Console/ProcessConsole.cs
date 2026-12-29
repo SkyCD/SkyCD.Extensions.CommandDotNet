@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
 
-namespace SkyCD.Extensions.CommandDotNet;
+namespace SkyCD.Extensions.CommandDotNet.Console;
 
 /// <summary>Provides writers for the current process console and redirected output streams.</summary>
 public static class ProcessConsole
@@ -50,12 +50,12 @@ public static class ProcessConsole
     }
 
     public static TextWriter CreateOutputWriter() => OperatingSystem.IsWindows()
-        ? CreateWriter(StandardHandle.Output, Console.OpenStandardOutput)
-        : Console.Out;
+        ? CreateWriter(StandardHandle.Output, System.Console.OpenStandardOutput)
+        : System.Console.Out;
 
     public static TextWriter CreateErrorWriter() => OperatingSystem.IsWindows()
-        ? CreateWriter(StandardHandle.Error, Console.OpenStandardError)
-        : Console.Error;
+        ? CreateWriter(StandardHandle.Error, System.Console.OpenStandardError)
+        : System.Console.Error;
 
     private static TextWriter CreateWriter(StandardHandle handle, Func<Stream> openRedirectedStream)
     {
