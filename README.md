@@ -1,5 +1,5 @@
-[![License](https://img.shields.io/github/license/SkyCD/SkyCD.Extensions.CommandDotNet?style=flat-square&label=license&color=blue)](LICENSE)
-[![Package](https://img.shields.io/badge/GitHub%20Packages-NuGet-blue?style=flat-square&logo=nuget)](https://github.com/orgs/SkyCD/packages/nuget/package/SkyCD.Extensions.CommandDotNet)
+[![NuGet](https://img.shields.io/nuget/v/SkyCD.Extensions.CommandDotNet?style=flat-square&logo=nuget)](https://www.nuget.org/packages/SkyCD.Extensions.CommandDotNet)
+[![License](https://img.shields.io/github/license/SkyCD/SkyCD.Extensions.CommandDotNet?style=flat-square&label=license&color=blue)](https://github.com/SkyCD/SkyCD.Extensions.CommandDotNet/blob/main/LICENSE)
 [![Build](https://img.shields.io/github/actions/workflow/status/SkyCD/SkyCD.Extensions.CommandDotNet/package.yml?style=flat-square&branch=main&logo=github&label=build)](https://github.com/SkyCD/SkyCD.Extensions.CommandDotNet/actions/workflows/package.yml?branch=main)
 [![.NET](https://img.shields.io/badge/.NET-10-512BD4?style=flat-square&logo=dotnet)](https://learn.microsoft.com/en-us/dotnet/core/versions/)
 
@@ -22,19 +22,13 @@ process's console and redirected output.
 
 ## Installation
 
-### From GitHub Packages
-
-With the [SkyCD NuGet feed configured for authentication](https://docs.github.com/en/packages/working-with-a-github-packages-collection/working-with-the-nuget-collection),
-run the following from the consuming project directory.
+Install the [NuGet.org package](https://www.nuget.org/packages/SkyCD.Extensions.CommandDotNet) in your .NET 10 project.
 
 ```sh
-dotnet add package SkyCD.Extensions.CommandDotNet --version 0.2.0
+dotnet add package SkyCD.Extensions.CommandDotNet --version 0.2.1
 ```
 
-If your project uses package source mapping, map
-`SkyCD.Extensions.CommandDotNet` to the SkyCD feed.
-
-### From source
+## Build from source
 
 ```sh
 git clone https://github.com/SkyCD/SkyCD.Extensions.CommandDotNet.git
@@ -232,6 +226,11 @@ Add `runner.UseCommandGroupHelp()` from
 `SkyCD.Extensions.CommandDotNet.Help` to show help with a successful exit
 when the user supplies only the path to a command group.
 
+## Related packages
+
+- [SkyCD.Extensions.CommandDotNet.I18Next](https://www.nuget.org/packages/SkyCD.Extensions.CommandDotNet.I18Next)
+- [SkyCD.Extensions.CommandDotNet.DryIoc](https://www.nuget.org/packages/SkyCD.Extensions.CommandDotNet.DryIoc)
+
 ## Testing & Quality
 
 ```sh
@@ -240,9 +239,9 @@ dotnet format SkyCD.Extensions.CommandDotNet.slnx --verify-no-changes --no-resto
 dotnet test SkyCD.Extensions.CommandDotNet.slnx -c Release --no-restore
 ```
 
-[CI](.github/workflows/package.yml) runs on Linux, Windows, and macOS and
+[CI](https://github.com/SkyCD/SkyCD.Extensions.CommandDotNet/actions/workflows/package.yml) runs on Linux, Windows, and macOS ARM64 and
 checks dependency licenses on Linux. A version tag on the main branch
-publishes the matching package to GitHub Packages.
+publishes the matching package to NuGet.org.
 
 ## Contributing
 
@@ -250,5 +249,5 @@ Open library issues in [this repository](https://github.com/SkyCD/SkyCD.Extensio
 Report application-specific behavior in [SkyCD](https://github.com/SkyCD/SkyCD/issues).
 Include the package version, operating system, and steps to reproduce.
 
-The source and package are licensed under [BSD-2-Clause](LICENSE). Resolved
-dependency versions are listed in the [package lock file](src/SkyCD.Extensions.CommandDotNet/packages.lock.json).
+The source and package are licensed under [BSD-2-Clause](https://github.com/SkyCD/SkyCD.Extensions.CommandDotNet/blob/main/LICENSE). Resolved
+dependency versions are listed in the [package lock file](https://github.com/SkyCD/SkyCD.Extensions.CommandDotNet/blob/main/src/SkyCD.Extensions.CommandDotNet/packages.lock.json).
