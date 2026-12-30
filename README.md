@@ -175,12 +175,12 @@ using CommandDotNet;
 using SkyCD.Extensions.CommandDotNet.Console;
 
 return new AppRunner<GreetCommand>()
-    .UseProcessConsole()
+    .UseWindowsConsole()
     .Run(args);
 ```
 
 Write to CommandDotNet's injected `IConsole.Out` and `IConsole.Error` to use
-the runner's console. On Windows, the extension uses existing console or
+the runner's console. On Windows, each run uses existing console or
 redirected handles and can attach to the parent console, with a fallback for
 ConEmu. Console writes use Unicode and redirected streams use UTF-8. On
 other platforms, the runner uses its normal console.
