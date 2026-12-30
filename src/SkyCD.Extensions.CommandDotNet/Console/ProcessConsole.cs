@@ -4,23 +4,46 @@ using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
+using CommandDotNet.Rendering;
 using Microsoft.Win32.SafeHandles;
 
-namespace SkyCD.Extensions.CommandDotNet;
+namespace SkyCD.Extensions.CommandDotNet.Console;
 
 /// <summary>Provides writers for the current process console and redirected output streams.</summary>
-public static class ProcessConsole
+internal sealed class ProcessConsole : SystemConsole, IStandardOut, IStandardError, IDisposable
 {
     private const uint AttachParentProcess = 0xFFFFFFFF;
 
-    /// <summary>Uses the existing Windows console or redirected handles, or attempts to attach to a parent console.</summary>
-    public static bool TryAttachWindowsConsole()
+    private readonly Lazy<TextWriter> output = new(() => CreateWriter(StandardHandle.Output, System.Console.OpenStandardOutput));
+    private readonly Lazy<TextWriter> error = new(() => CreateWriter(StandardHandle.Error, System.Console.OpenStandardError));
+    private TextWriter? outputOverride;
+    private TextWriter? errorOverride;
+
+    internal ProcessConsole() => TryAttachWindowsConsole();
+
+    public override TextWriter Out => outputOverride ?? output.Value;
+
+    public override TextWriter Error => errorOverride ?? error.Value;
+
+    void IStandardOut.SetOut(TextWriter newOut) => outputOverride = newOut;
+
+    void IStandardError.SetError(TextWriter newError) => errorOverride = newError;
+
+    public void Dispose()
     {
-        if (!OperatingSystem.IsWindows())
+        if (output.IsValueCreated)
         {
-            return false;
+            output.Value.Dispose();
         }
 
+        if (error.IsValueCreated)
+        {
+            error.Value.Dispose();
+        }
+    }
+
+    internal static bool TryAttachWindowsConsole()
+    {
         return GetConsoleOutputCP() != 0
             || GetFileType(GetStdHandle((int)StandardHandle.Output)) != 0
             || GetFileType(GetStdHandle((int)StandardHandle.Error)) != 0
@@ -49,14 +72,6 @@ public static class ProcessConsole
         }
     }
 
-    public static TextWriter CreateOutputWriter() => OperatingSystem.IsWindows()
-        ? CreateWriter(StandardHandle.Output, Console.OpenStandardOutput)
-        : Console.Out;
-
-    public static TextWriter CreateErrorWriter() => OperatingSystem.IsWindows()
-        ? CreateWriter(StandardHandle.Error, Console.OpenStandardError)
-        : Console.Error;
-
     private static TextWriter CreateWriter(StandardHandle handle, Func<Stream> openRedirectedStream)
     {
         var standardHandle = GetStdHandle((int)handle);
@@ -84,43 +99,6 @@ public static class ProcessConsole
         });
     }
 
-    private sealed class WindowsConsoleWriter(SafeFileHandle handle) : TextWriter
-    {
-        public override Encoding Encoding => Encoding.Unicode;
-
-        public override void Write(char value) => Write(value.ToString());
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                handle.Dispose();
-            }
-
-            base.Dispose(disposing);
-        }
-
-        public override void Write(string? value)
-        {
-            while (!string.IsNullOrEmpty(value))
-            {
-                var chunk = value.Length > 8192 ? value[..8192] : value;
-                if (!WriteConsole(handle, chunk, chunk.Length, out var written, IntPtr.Zero) || written == 0)
-                {
-                    throw new IOException("Unable to write to the Windows console.", Marshal.GetHRForLastWin32Error());
-                }
-
-                value = value[written..];
-            }
-        }
-    }
-
-    private enum StandardHandle
-    {
-        Output = -11,
-        Error = -12
-    }
-
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern IntPtr GetStdHandle(int nStdHandle);
 
@@ -129,9 +107,6 @@ public static class ProcessConsole
 
     [DllImport("kernel32.dll")]
     private static extern bool GetConsoleMode(IntPtr handle, out uint mode);
-
-    [DllImport("kernel32.dll", EntryPoint = "WriteConsoleW", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern bool WriteConsole(SafeFileHandle handle, string buffer, int length, out int charsWritten, IntPtr reserved);
 
     [DllImport("kernel32.dll")]
     private static extern uint GetConsoleOutputCP();

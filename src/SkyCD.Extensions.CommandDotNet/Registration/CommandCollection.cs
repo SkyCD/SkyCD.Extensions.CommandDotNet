@@ -1,25 +1,30 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using CommandDotNet;
 
-namespace SkyCD.Extensions.CommandDotNet;
+namespace SkyCD.Extensions.CommandDotNet.Registration;
 
-/// <summary>Indexes supplied CommandDotNet objects by their declared command and subcommand paths.</summary>
-public sealed class DynamicCommandRegistry<TCommand> where TCommand : class
+/// <summary>Indexes CommandDotNet types or objects by command path.</summary>
+public sealed class CommandCollection : IReadOnlyCollection<RegisteredCommand>
 {
-    private readonly Dictionary<string, RegisteredCommand<TCommand>> commandHandlers = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, RegisteredCommand> commandHandlers = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, List<CommandCollision>> collisions = new(StringComparer.OrdinalIgnoreCase);
-    private readonly List<TCommand> invalidCommands = [];
+    private readonly List<object> invalidCommands = [];
 
+    public int Count => commandHandlers.Count;
     public IReadOnlyCollection<string> CommandPaths => commandHandlers.Keys;
-    public IEnumerable<RegisteredCommand<TCommand>> Commands => commandHandlers.Values;
     public IEnumerable<CommandCollision> Collisions => collisions.Values.SelectMany(static entries => entries);
-    public IReadOnlyList<TCommand> InvalidCommands => invalidCommands;
+    public IReadOnlyList<object> InvalidCommands => invalidCommands;
 
-    /// <summary>Replaces all registrations. Include both parent and child instances to index nested paths.</summary>
-    public void Register(IEnumerable<TCommand> commands, Func<TCommand, string> getOwnerId)
+    public IEnumerator<RegisteredCommand> GetEnumerator() => commandHandlers.Values.GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+    /// <summary>Replaces all registrations. Register types as roots or include parent and child instances to index nested paths.</summary>
+    public void Register(IEnumerable<object> commands, Func<object, string> getOwnerId)
     {
         commandHandlers.Clear();
         collisions.Clear();
@@ -29,7 +34,9 @@ public sealed class DynamicCommandRegistry<TCommand> where TCommand : class
         var parentMap = BuildParentMap(commandSet);
         foreach (var command in commandSet)
         {
-            var path = NormalizePath(BuildCommandPath(command, parentMap));
+            var path = NormalizePath(command is Type commandType
+                ? GetDeclaredCommandName(commandType) ?? commandType.Name
+                : BuildCommandPath(command, parentMap));
             if (path.Length == 0)
             {
                 invalidCommands.Add(command);
@@ -48,7 +55,7 @@ public sealed class DynamicCommandRegistry<TCommand> where TCommand : class
                 continue;
             }
 
-            commandHandlers.Add(path, new RegisteredCommand<TCommand>(ownerId, path, command));
+            commandHandlers.Add(path, new RegisteredCommand(ownerId, path, command));
         }
     }
 
@@ -56,7 +63,7 @@ public sealed class DynamicCommandRegistry<TCommand> where TCommand : class
         collisions.TryGetValue(NormalizePath(commandPath), out var entries) ? entries : [];
 
     /// <summary>Finds the longest command prefix. Check its collisions before dispatching it.</summary>
-    public RegisteredCommand<TCommand>? ResolveCommand(IReadOnlyList<string> args, out int consumedTokens)
+    public RegisteredCommand? ResolveCommand(IReadOnlyList<string> args, out int consumedTokens)
     {
         consumedTokens = 0;
 
@@ -75,33 +82,32 @@ public sealed class DynamicCommandRegistry<TCommand> where TCommand : class
         return null;
     }
 
-    private static IReadOnlyDictionary<TCommand, TCommand> BuildParentMap(
-        IReadOnlyCollection<TCommand> commands)
+    private static IReadOnlyDictionary<object, (object Parent, string Name)> BuildParentMap(
+        IReadOnlyCollection<object> commands)
     {
-        var parentByChild = new Dictionary<TCommand, TCommand>(ReferenceEqualityComparer.Instance);
+        var parentByChild = new Dictionary<object, (object Parent, string Name)>(ReferenceEqualityComparer.Instance);
         var commandSet = commands.ToHashSet(ReferenceEqualityComparer.Instance);
 
         foreach (var parent in commands)
         {
+            if (parent is Type)
+            {
+                continue;
+            }
+
             foreach (var property in parent.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public |
                                                                     BindingFlags.NonPublic))
             {
-                if (property.GetIndexParameters().Length != 0 || property.GetCustomAttribute<SubcommandAttribute>() is null)
+                if (property.GetIndexParameters().Length != 0 ||
+                    property.GetCustomAttribute<SubcommandAttribute>() is not { } subcommand ||
+                    property.GetValue(parent) is not { } child ||
+                    !commandSet.Contains(child))
                 {
                     continue;
                 }
 
-                if (property.GetValue(parent) is not TCommand child)
-                {
-                    continue;
-                }
-
-                if (!commandSet.Contains(child))
-                {
-                    continue;
-                }
-
-                parentByChild.TryAdd(child, parent);
+                var name = subcommand.RenameAs ?? GetDeclaredCommandName(property.PropertyType) ?? property.PropertyType.Name;
+                parentByChild.TryAdd(child, (parent, name));
             }
         }
 
@@ -109,51 +115,35 @@ public sealed class DynamicCommandRegistry<TCommand> where TCommand : class
     }
 
     private static string BuildCommandPath(
-        TCommand command,
-        IReadOnlyDictionary<TCommand, TCommand> parentMap)
+        object command,
+        IReadOnlyDictionary<object, (object Parent, string Name)> parentMap)
     {
         var segments = new Stack<string>();
         var cursor = command;
-        var visited = new HashSet<TCommand>(ReferenceEqualityComparer.Instance);
+        var visited = new HashSet<object>(ReferenceEqualityComparer.Instance);
         while (visited.Add(cursor))
         {
-            var segment = GetDeclaredCommandName(cursor.GetType());
-            if (!string.IsNullOrWhiteSpace(segment))
+            if (!parentMap.TryGetValue(cursor, out var entry))
             {
-                segments.Push(segment.Trim());
-            }
+                if (GetDeclaredCommandName(cursor.GetType()) is { } rootName)
+                {
+                    segments.Push(rootName);
+                }
 
-            if (!parentMap.TryGetValue(cursor, out var parent))
-            {
                 return string.Join(' ', segments);
             }
 
-            cursor = parent;
+            segments.Push(entry.Name);
+            cursor = entry.Parent;
         }
 
         return string.Empty;
     }
 
-    private static string GetDeclaredCommandName(Type commandType)
-    {
-        var commandAttributeData =
-            commandType.CustomAttributes.FirstOrDefault(attribute =>
-                attribute.AttributeType == typeof(CommandAttribute));
-        if (commandAttributeData is null)
-        {
-            return string.Empty;
-        }
-
-        if (commandAttributeData.ConstructorArguments.Count > 0
-            && commandAttributeData.ConstructorArguments[0].ArgumentType == typeof(string)
-            && commandAttributeData.ConstructorArguments[0].Value is string ctorValue
-            && !string.IsNullOrWhiteSpace(ctorValue))
-        {
-            return ctorValue.Trim();
-        }
-
-        return string.Empty;
-    }
+    private static string? GetDeclaredCommandName(Type commandType) =>
+        commandType.GetCustomAttribute<CommandAttribute>() is { } command
+            ? command.Name ?? commandType.Name
+            : null;
 
     private static string NormalizePath(IEnumerable<string> tokens)
     {
