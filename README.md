@@ -130,6 +130,44 @@ through CommandDotNet's `UseDependencyResolver` extension or a DI container.
 [SkyCD.Extensions.CommandDotNet.I18Next](https://github.com/SkyCD/SkyCD.Extensions.CommandDotNet.I18Next)
 adds `appRunner.UseI18n(...)` as a separate integration.
 
+### Format command output
+
+Register the formats once per runner and mark the commands that expose
+`--output <format>` or `-o <format>`. Commands can write the same result
+regardless of the user's chosen format.
+
+```csharp
+using System.Threading.Tasks;
+using CommandDotNet;
+using SkyCD.Extensions.CommandDotNet.Output;
+
+return new AppRunner<CatalogCommands>()
+    .UseOutputFormats("text",
+        new OutputFormat("text", (writer, result) =>
+            writer.WriteLineAsync(string.Join(", ", (string[])result!))),
+        OutputFormat.Json())
+    .Run(args);
+
+public sealed class CatalogCommands
+{
+    [Command("list"), OutputFormats]
+    public Task List(CommandOutput output) =>
+        output.WriteAsync(new[] { "My catalog" });
+}
+```
+
+This example supports `list --output json` and uses `text` by default.
+On a class with a `[DefaultCommand]` method, put `[OutputFormats]` on the
+class. The formatters receive stdout and the command's result. Use
+`IConsole.Error` for progress and diagnostics so stdout remains usable in
+pipelines.
+
+`SkyCD.Extensions.CommandDotNet.Execution.CliExitCodes` provides integer
+constants for common outcomes. Success (0), invalid arguments (2), and
+cancellation (130) follow shell conventions. Command failure (3) and
+configuration error (4) follow SkyCD's convention. The extension does
+not remap exit codes returned by commands.
+
 ### Write CLI output from a desktop application
 
 ```csharp
