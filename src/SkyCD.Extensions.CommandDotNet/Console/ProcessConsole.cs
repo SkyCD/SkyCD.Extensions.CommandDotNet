@@ -99,12 +99,6 @@ internal sealed class ProcessConsole : SystemConsole, IStandardOut, IStandardErr
         });
     }
 
-    private enum StandardHandle
-    {
-        Output = -11,
-        Error = -12
-    }
-
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern IntPtr GetStdHandle(int nStdHandle);
 
