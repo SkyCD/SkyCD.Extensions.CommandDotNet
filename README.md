@@ -162,11 +162,22 @@ class. The formatters receive stdout and the command's result. Use
 `IConsole.Error` for progress and diagnostics so stdout remains usable in
 pipelines.
 
+### Exit codes
+
 `SkyCD.Extensions.CommandDotNet.Execution.CliExitCodes` provides integer
-constants for common outcomes. Success (0), invalid arguments (2), and
-cancellation (130) follow shell conventions. Command failure (3) and
-configuration error (4) follow SkyCD's convention. The extension does
-not remap exit codes returned by commands.
+constants for the following conventions:
+
+- Common shell statuses include success (0), general error (1), invalid
+  arguments (2), cannot execute (126), command not found (127), and
+  cancellation via Ctrl+C (130). Other signal statuses are platform-specific.
+  See [Bash exit status](https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html).
+- Legacy [BSD sysexits](https://man.freebsd.org/cgi/man.cgi?query=sysexits&sektion=3)
+  statuses cover the full range from `UsageError` (64) to
+  `SystemConfigurationError` (78). `Success` (0) also covers `EX_OK`.
+- SkyCD's existing command failure (3) and configuration error (4) values
+  are available for applications using the same convention.
+
+The extension passes through any exit code a command returns.
 
 ### Write CLI output from a desktop application
 
