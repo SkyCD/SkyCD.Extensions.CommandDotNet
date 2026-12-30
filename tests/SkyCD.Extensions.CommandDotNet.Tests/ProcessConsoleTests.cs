@@ -10,6 +10,19 @@ namespace SkyCD.Extensions.CommandDotNet.Tests;
 public sealed class ProcessConsoleTests
 {
     [Fact]
+    public void StartupConsole_UsesTheSharedStreamsOnNonWindows()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        Assert.False(ConsoleCompatibility.TryAttachWindowsConsole());
+        Assert.Same(System.Console.Out, ConsoleCompatibility.CreateOutputWriter());
+        Assert.Same(System.Console.Error, ConsoleCompatibility.CreateErrorWriter());
+    }
+
+    [Fact]
     public void Run_WritesThroughTheRunnerConsole()
     {
         using var output = new StringWriter();

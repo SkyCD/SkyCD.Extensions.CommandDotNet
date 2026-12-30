@@ -28,7 +28,7 @@ With the [SkyCD NuGet feed configured for authentication](https://docs.github.co
 run the following from the consuming project directory.
 
 ```sh
-dotnet add package SkyCD.Extensions.CommandDotNet --version 0.2.0
+dotnet add package SkyCD.Extensions.CommandDotNet --version 0.3.0
 ```
 
 If your project uses package source mapping, map
@@ -208,6 +208,13 @@ return runner.Run(args);
 Commands write through the injected `IConsole`. Each runner uses its own
 writers, leaving the process-wide console streams alone. The caller owns
 the writers and can combine this with `ApplyConsoleFixes()` on Windows.
+
+Hosts that need standard I/O before `Run()` can call
+`ConsoleCompatibility.TryAttachWindowsConsole()` and obtain writers through
+`CreateOutputWriter()` and `CreateErrorWriter()` on the same class. These
+methods use the same Windows console and redirection handling as
+`ApplyConsoleFixes()`. On other platforms, attachment returns false and the
+writer methods return the shared .NET console writers.
 
 ### Recognize slash help aliases
 

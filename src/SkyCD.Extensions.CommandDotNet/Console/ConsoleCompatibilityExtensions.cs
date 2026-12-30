@@ -21,7 +21,7 @@ public static class ConsoleCompatibilityExtensions
     {
         if (context.Console is WriterConsole)
         {
-            ProcessConsole.TryAttachWindowsConsole();
+            ConsoleCompatibility.TryAttachWindowsConsole();
             return await next(context);
         }
 
