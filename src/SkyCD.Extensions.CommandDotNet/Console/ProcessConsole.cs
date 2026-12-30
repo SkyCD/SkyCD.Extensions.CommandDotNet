@@ -99,37 +99,6 @@ internal sealed class ProcessConsole : SystemConsole, IStandardOut, IStandardErr
         });
     }
 
-    private sealed class WindowsConsoleWriter(SafeFileHandle handle) : TextWriter
-    {
-        public override Encoding Encoding => Encoding.Unicode;
-
-        public override void Write(char value) => Write(value.ToString());
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                handle.Dispose();
-            }
-
-            base.Dispose(disposing);
-        }
-
-        public override void Write(string? value)
-        {
-            while (!string.IsNullOrEmpty(value))
-            {
-                var chunk = value.Length > 8192 ? value[..8192] : value;
-                if (!WriteConsole(handle, chunk, chunk.Length, out var written, IntPtr.Zero) || written == 0)
-                {
-                    throw new IOException("Unable to write to the Windows console.", Marshal.GetHRForLastWin32Error());
-                }
-
-                value = value[written..];
-            }
-        }
-    }
-
     private enum StandardHandle
     {
         Output = -11,
@@ -144,9 +113,6 @@ internal sealed class ProcessConsole : SystemConsole, IStandardOut, IStandardErr
 
     [DllImport("kernel32.dll")]
     private static extern bool GetConsoleMode(IntPtr handle, out uint mode);
-
-    [DllImport("kernel32.dll", EntryPoint = "WriteConsoleW", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern bool WriteConsole(SafeFileHandle handle, string buffer, int length, out int charsWritten, IntPtr reserved);
 
     [DllImport("kernel32.dll")]
     private static extern uint GetConsoleOutputCP();
