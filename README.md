@@ -215,6 +215,23 @@ Add `runner.UseSlashHelpAliases()` from
 `SkyCD.Extensions.CommandDotNet.Help` to recognize `/?` and `/h` as help
 requests. The extension leaves arguments after `--` as literal values.
 
+### Discover command metadata and match paths
+
+`CommandModel.Build(typeof(CatalogCommands))` builds an isolated command model
+with CommandDotNet's default settings. It returns the root's command tree
+without constructing command instances, parsing arguments, or invoking a
+command. Inspect its `Subcommands`, `Description`, and `CustomAttributes`
+when preparing help or an automation catalog.
+
+Add `runner.UseCaseInsensitiveCommandPaths()` from
+`SkyCD.Extensions.CommandDotNet.Parsing` to match the leading command path
+without regard to case. Matching stops at the first option or non-command
+token, leaving arguments to the native parser.
+
+Add `runner.UseCommandGroupHelp()` from
+`SkyCD.Extensions.CommandDotNet.Help` to show help with a successful exit
+when the user supplies only the path to a command group.
+
 ## Testing & Quality
 
 ```sh
