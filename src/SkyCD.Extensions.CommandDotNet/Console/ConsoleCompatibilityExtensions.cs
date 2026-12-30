@@ -8,7 +8,7 @@ namespace SkyCD.Extensions.CommandDotNet.Console;
 public static class ConsoleCompatibilityExtensions
 {
     /// <summary>Enables compatibility handling for console attachment and redirected output.</summary>
-    public static AppRunner EnableConsoleCompatibility(this AppRunner runner)
+    public static AppRunner ApplyConsoleFixes(this AppRunner runner)
     {
         ArgumentNullException.ThrowIfNull(runner);
 

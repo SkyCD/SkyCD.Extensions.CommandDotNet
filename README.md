@@ -175,7 +175,7 @@ using CommandDotNet;
 using SkyCD.Extensions.CommandDotNet.Console;
 
 return new AppRunner<GreetCommand>()
-    .EnableConsoleCompatibility()
+    .ApplyConsoleFixes()
     .Run(args);
 ```
 
