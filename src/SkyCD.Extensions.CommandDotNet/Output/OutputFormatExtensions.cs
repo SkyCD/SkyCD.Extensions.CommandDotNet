@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using CommandDotNet;
 using CommandDotNet.Execution;
-using SkyCD.Extensions.CommandDotNet.Execution;
+using ExitCodes = SkyCD.Extensions.CommandDotNet.Execution.ExitCodes;
 
 namespace SkyCD.Extensions.CommandDotNet.Output;
 
@@ -65,7 +65,7 @@ public static class OutputFormatExtensions
         if (!formats.TryGetValue(requested ?? defaultFormat, out var format))
         {
             await context.Console.Error.WriteLineAsync($"Unknown output format '{requested}'. Available formats: {string.Join(", ", formats.Keys)}.");
-            return CliExitCodes.InvalidArguments;
+            return ExitCodes.InvalidArguments;
         }
 
         context.Services.Add(new CommandOutput(context.Console.Out, format));

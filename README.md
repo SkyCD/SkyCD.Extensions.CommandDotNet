@@ -164,7 +164,7 @@ pipelines.
 
 ### Exit codes
 
-`SkyCD.Extensions.CommandDotNet.Execution.CliExitCodes` provides integer
+`SkyCD.Extensions.CommandDotNet.Execution.ExitCodes` provides integer
 constants for the following conventions:
 
 - Common shell statuses include success (0), general error (1), invalid

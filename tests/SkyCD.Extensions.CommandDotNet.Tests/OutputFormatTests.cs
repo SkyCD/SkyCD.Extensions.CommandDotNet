@@ -2,9 +2,9 @@ using System.IO;
 using System.Threading.Tasks;
 using global::CommandDotNet;
 using global::CommandDotNet.Rendering;
-using SkyCD.Extensions.CommandDotNet.Execution;
 using SkyCD.Extensions.CommandDotNet.Output;
 using Xunit;
+using ExitCodes = SkyCD.Extensions.CommandDotNet.Execution.ExitCodes;
 
 namespace SkyCD.Extensions.CommandDotNet.Tests;
 
@@ -19,7 +19,7 @@ public sealed class OutputFormatTests
         using var error = new StringWriter();
         var runner = CreateRunner(output, error);
 
-        Assert.Equal(CliExitCodes.Success, runner.Run("show", option, "json"));
+        Assert.Equal(ExitCodes.Success, runner.Run("show", option, "json"));
         Assert.Equal("""["catalog"]""", output.ToString().Trim());
         Assert.Empty(error.ToString());
     }
@@ -31,7 +31,7 @@ public sealed class OutputFormatTests
         using var error = new StringWriter();
         var runner = CreateRunner(output, error);
 
-        Assert.Equal(CliExitCodes.Success, runner.Run("show"));
+        Assert.Equal(ExitCodes.Success, runner.Run("show"));
         Assert.Equal("catalog", output.ToString().Trim());
     }
 
@@ -42,7 +42,7 @@ public sealed class OutputFormatTests
         using var error = new StringWriter();
         var runner = CreateRunner(output, error);
 
-        Assert.Equal(CliExitCodes.InvalidArguments, runner.Run("show", "--output", "unknown"));
+        Assert.Equal(ExitCodes.InvalidArguments, runner.Run("show", "--output", "unknown"));
         Assert.Empty(output.ToString());
         Assert.Contains("Unknown output format 'unknown'", error.ToString());
     }
@@ -56,7 +56,7 @@ public sealed class OutputFormatTests
         using var error = new StringWriter();
         var runner = CreateRunner(output, error);
 
-        Assert.NotEqual(CliExitCodes.Success, runner.Run(args));
+        Assert.NotEqual(ExitCodes.Success, runner.Run(args));
         Assert.DoesNotContain("catalog", output.ToString());
     }
 
@@ -69,7 +69,7 @@ public sealed class OutputFormatTests
         using var error = new StringWriter();
         var runner = CreateRunner(output, error);
 
-        Assert.Equal(CliExitCodes.Success, runner.Run(command, "--help"));
+        Assert.Equal(ExitCodes.Success, runner.Run(command, "--help"));
         Assert.Equal(hasOutputOption, output.ToString().Contains("--output"));
     }
 

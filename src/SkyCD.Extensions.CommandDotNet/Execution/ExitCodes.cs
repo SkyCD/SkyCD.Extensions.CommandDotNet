@@ -1,7 +1,7 @@
 namespace SkyCD.Extensions.CommandDotNet.Execution;
 
 /// <summary>Named shell and application exit status conventions.</summary>
-public static class CliExitCodes
+public static class ExitCodes
 {
     // Common shell conventions and existing SkyCD statuses.
     public const int Success = 0;
