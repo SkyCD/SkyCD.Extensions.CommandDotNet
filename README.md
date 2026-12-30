@@ -210,7 +210,7 @@ writers, leaving the process-wide console streams alone. The caller owns
 the writers and can combine this with `ApplyConsoleFixes()` on Windows.
 
 Hosts that need standard I/O before `Run()` can call
-`ConsoleCompatibility.TryAttachWindowsConsole()` and obtain writers through
+`ConsoleCompatibilityExtensions.TryAttachWindowsConsole()` and obtain writers through
 `CreateOutputWriter()` and `CreateErrorWriter()` on the same class. These
 methods use the same Windows console and redirection handling as
 `ApplyConsoleFixes()`. On other platforms, attachment returns false and the

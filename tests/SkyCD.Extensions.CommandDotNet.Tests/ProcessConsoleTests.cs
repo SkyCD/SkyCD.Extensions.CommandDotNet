@@ -17,9 +17,9 @@ public sealed class ProcessConsoleTests
             return;
         }
 
-        Assert.False(ConsoleCompatibility.TryAttachWindowsConsole());
-        Assert.Same(System.Console.Out, ConsoleCompatibility.CreateOutputWriter());
-        Assert.Same(System.Console.Error, ConsoleCompatibility.CreateErrorWriter());
+        Assert.False(ConsoleCompatibilityExtensions.TryAttachWindowsConsole());
+        Assert.Same(System.Console.Out, ConsoleCompatibilityExtensions.CreateOutputWriter());
+        Assert.Same(System.Console.Error, ConsoleCompatibilityExtensions.CreateErrorWriter());
     }
 
     [Fact]
