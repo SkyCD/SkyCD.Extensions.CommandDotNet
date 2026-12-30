@@ -196,6 +196,19 @@ redirected handles and can attach to the parent console, with a fallback for
 ConEmu. Console writes use Unicode and redirected streams use UTF-8. On
 other platforms, the runner uses its normal console.
 
+### Route a runner's output to application writers
+
+```csharp
+using SkyCD.Extensions.CommandDotNet.Console;
+
+runner.UseConsoleWriters(stdout, stderr);
+return runner.Run(args);
+```
+
+Commands write through the injected `IConsole`. Each runner uses its own
+writers, leaving the process-wide console streams alone. The caller owns
+the writers and can combine this with `ApplyConsoleFixes()` on Windows.
+
 ## Testing & Quality
 
 ```sh

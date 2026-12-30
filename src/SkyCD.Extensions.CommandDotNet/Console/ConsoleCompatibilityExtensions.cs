@@ -19,6 +19,12 @@ public static class ConsoleCompatibilityExtensions
 
     private static async Task<int> RunWithProcessConsole(CommandContext context, ExecutionDelegate next)
     {
+        if (context.Console is WriterConsole)
+        {
+            ProcessConsole.TryAttachWindowsConsole();
+            return await next(context);
+        }
+
         using var console = new ProcessConsole();
         var previousConsole = context.Console;
         context.Console = console;

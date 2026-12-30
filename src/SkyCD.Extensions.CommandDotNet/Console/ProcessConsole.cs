@@ -42,7 +42,7 @@ internal sealed class ProcessConsole : SystemConsole, IStandardOut, IStandardErr
         }
     }
 
-    private static bool TryAttachWindowsConsole()
+    internal static bool TryAttachWindowsConsole()
     {
         return GetConsoleOutputCP() != 0
             || GetFileType(GetStdHandle((int)StandardHandle.Output)) != 0
