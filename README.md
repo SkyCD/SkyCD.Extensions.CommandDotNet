@@ -209,6 +209,12 @@ Commands write through the injected `IConsole`. Each runner uses its own
 writers, leaving the process-wide console streams alone. The caller owns
 the writers and can combine this with `ApplyConsoleFixes()` on Windows.
 
+### Recognize slash help aliases
+
+Add `runner.UseSlashHelpAliases()` from
+`SkyCD.Extensions.CommandDotNet.Help` to recognize `/?` and `/h` as help
+requests. The extension leaves arguments after `--` as literal values.
+
 ## Testing & Quality
 
 ```sh
