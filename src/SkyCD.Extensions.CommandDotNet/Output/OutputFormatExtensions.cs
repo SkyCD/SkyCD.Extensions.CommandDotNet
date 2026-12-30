@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using CommandDotNet;
 using CommandDotNet.Execution;
-using SkyCD.Extensions.CommandDotNet.Output.Exceptions;
+using SkyCD.Extensions.CommandDotNet.Exceptions;
 using ExitCodes = SkyCD.Extensions.CommandDotNet.Execution.ExitCodes;
 
 namespace SkyCD.Extensions.CommandDotNet.Output;

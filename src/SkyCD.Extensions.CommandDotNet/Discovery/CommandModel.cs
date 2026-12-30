@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using CommandDotNet;
 using CommandDotNet.Execution;
 using SkyCD.Extensions.CommandDotNet.Console;
-using SkyCD.Extensions.CommandDotNet.Discovery.Exceptions;
+using SkyCD.Extensions.CommandDotNet.Exceptions;
 
 namespace SkyCD.Extensions.CommandDotNet.Discovery;
 

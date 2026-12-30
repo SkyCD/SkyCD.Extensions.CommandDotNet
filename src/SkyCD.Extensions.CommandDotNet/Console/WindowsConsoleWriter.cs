@@ -3,7 +3,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
-using SkyCD.Extensions.CommandDotNet.Console.Exceptions;
+using SkyCD.Extensions.CommandDotNet.Exceptions;
 
 namespace SkyCD.Extensions.CommandDotNet.Console;
 

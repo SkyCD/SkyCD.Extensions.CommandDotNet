@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace SkyCD.Extensions.CommandDotNet.Console.Exceptions;
+namespace SkyCD.Extensions.CommandDotNet.Exceptions;
 
 public sealed class WindowsConsoleWriteException(int hresult)
     : IOException($"Unable to write to the Windows console (HRESULT 0x{hresult:X8}).", hresult);

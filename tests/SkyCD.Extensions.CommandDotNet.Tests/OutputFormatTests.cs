@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using global::CommandDotNet;
 using global::CommandDotNet.Rendering;
 using SkyCD.Extensions.CommandDotNet.Output;
-using SkyCD.Extensions.CommandDotNet.Output.Exceptions;
+using SkyCD.Extensions.CommandDotNet.Exceptions;
 using Xunit;
 using ExitCodes = SkyCD.Extensions.CommandDotNet.Execution.ExitCodes;
 
