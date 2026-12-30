@@ -5,10 +5,10 @@ using CommandDotNet.Execution;
 
 namespace SkyCD.Extensions.CommandDotNet.Console;
 
-public static class WindowsConsoleExtensions
+public static class NativeConsoleExtensions
 {
-    /// <summary>Routes the runner's console I/O through the current Windows process handles.</summary>
-    public static AppRunner UseWindowsConsole(this AppRunner runner)
+    /// <summary>Uses native process console I/O when Windows console attachment or redirection is available.</summary>
+    public static AppRunner UseNativeConsole(this AppRunner runner)
     {
         ArgumentNullException.ThrowIfNull(runner);
 

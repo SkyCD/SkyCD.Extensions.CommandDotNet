@@ -20,7 +20,7 @@ public sealed class ProcessConsoleTests
                 config.Console = new CapturedConsole(output, error);
                 config.UseParameterResolver(_ => new TestWriters(output, error));
             })
-            .UseWindowsConsole();
+            .UseNativeConsole();
 
         Assert.Equal(0, runner.Run());
         Assert.Equal($"nežinomas{Environment.NewLine}", output.ToString());
