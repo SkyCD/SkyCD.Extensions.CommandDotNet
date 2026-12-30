@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using global::CommandDotNet;
 using global::CommandDotNet.Rendering;
 using SkyCD.Extensions.CommandDotNet.Output;
+using SkyCD.Extensions.CommandDotNet.Output.Exceptions;
 using Xunit;
 using ExitCodes = SkyCD.Extensions.CommandDotNet.Execution.ExitCodes;
 
@@ -10,6 +11,35 @@ namespace SkyCD.Extensions.CommandDotNet.Tests;
 
 public sealed class OutputFormatTests
 {
+    [Fact]
+    public void Register_RejectsAnUnregisteredDefaultFormat()
+    {
+        var runner = new AppRunner<Commands>();
+
+        Assert.Throws<DefaultOutputFormatNotRegisteredException>(() =>
+            runner.UseOutputFormats("text", OutputFormat.Json()));
+    }
+
+    [Fact]
+    public void Register_RejectsCaseInsensitiveDuplicates()
+    {
+        var runner = new AppRunner<Commands>();
+        var json = OutputFormat.Json();
+
+        Assert.Throws<DuplicateOutputFormatException>(() =>
+            runner.UseOutputFormats("json", json, json with { Name = "JSON" }));
+    }
+
+    [Fact]
+    public void Run_RejectsCommandOutputWithoutOptIn()
+    {
+        using var output = new StringWriter();
+        using var error = new StringWriter();
+        var runner = CreateRunner(output, error);
+
+        Assert.Throws<CommandOutputNotEnabledException>(() => runner.Run("unmarked"));
+    }
+
     [Theory]
     [InlineData("--output")]
     [InlineData("-o")]
@@ -90,6 +120,9 @@ public sealed class OutputFormatTests
     {
         [Command("show"), OutputFormats]
         public Task Show(CommandOutput output) => output.WriteAsync(new[] { "catalog" });
+
+        [Command("unmarked")]
+        public Task Unmarked(CommandOutput output) => output.WriteAsync("unexpected");
 
         [Command("ping")]
         public void Ping()

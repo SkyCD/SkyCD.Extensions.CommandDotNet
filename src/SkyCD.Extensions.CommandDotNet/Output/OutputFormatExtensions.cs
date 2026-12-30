@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using CommandDotNet;
 using CommandDotNet.Execution;
+using SkyCD.Extensions.CommandDotNet.Output.Exceptions;
 using ExitCodes = SkyCD.Extensions.CommandDotNet.Execution.ExitCodes;
 
 namespace SkyCD.Extensions.CommandDotNet.Output;
@@ -19,10 +20,22 @@ public static class OutputFormatExtensions
         ArgumentException.ThrowIfNullOrWhiteSpace(defaultFormat);
         ArgumentNullException.ThrowIfNull(formats);
 
-        var formatsByName = formats.ToDictionary(format => format.Name, StringComparer.OrdinalIgnoreCase);
+        var formatsByName = new Dictionary<string, OutputFormat>(StringComparer.OrdinalIgnoreCase);
+        foreach (var format in formats)
+        {
+            ArgumentNullException.ThrowIfNull(format);
+            ArgumentException.ThrowIfNullOrWhiteSpace(format.Name);
+            ArgumentNullException.ThrowIfNull(format.WriteAsync);
+
+            if (!formatsByName.TryAdd(format.Name, format))
+            {
+                throw new DuplicateOutputFormatException(format.Name);
+            }
+        }
+
         if (!formatsByName.ContainsKey(defaultFormat))
         {
-            throw new ArgumentException("The default format must be registered.", nameof(defaultFormat));
+            throw new DefaultOutputFormatNotRegisteredException(defaultFormat);
         }
 
         return runner.Configure(config =>
@@ -43,7 +56,8 @@ public static class OutputFormatExtensions
                 args.CommandBuilder.AddArgument(option);
                 command.Services.Add(option);
             };
-            config.UseParameterResolver(context => context.Services.GetOrThrow<CommandOutput>());
+            config.UseParameterResolver(context => context.Services.GetOrDefault<CommandOutput>()
+                ?? throw new CommandOutputNotEnabledException(context.ParseResult!.TargetCommand.Name));
             config.UseMiddleware((context, next) => SelectFormat(context, next, defaultFormat, formatsByName),
                 MiddlewareSteps.AssembleInvocationPipeline - 1);
         });

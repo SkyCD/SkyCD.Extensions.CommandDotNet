@@ -3,6 +3,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
+using SkyCD.Extensions.CommandDotNet.Console.Exceptions;
 
 namespace SkyCD.Extensions.CommandDotNet.Console;
 
@@ -29,7 +30,7 @@ internal sealed class WindowsConsoleWriter(SafeFileHandle handle) : TextWriter
             var chunk = value.Length > 8192 ? value[..8192] : value;
             if (!WriteConsole(handle, chunk, chunk.Length, out var written, IntPtr.Zero) || written == 0)
             {
-                throw new IOException("Unable to write to the Windows console.", Marshal.GetHRForLastWin32Error());
+                throw new WindowsConsoleWriteException(Marshal.GetHRForLastWin32Error());
             }
 
             value = value[written..];
